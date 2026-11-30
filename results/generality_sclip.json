@@ -1,0 +1,44 @@
+{
+ "voc07": {
+  "single": 92.21585845947266,
+  "single_localcls": 92.83892822265625,
+  "multiscale": 93.83633422851562,
+  "cfg_ms": [
+   "single",
+   100.0,
+   "mean_g",
+   "g+maxlocal",
+   400,
+   80
+  ],
+  "cfg_ss": [
+   "single",
+   100.0,
+   "view0",
+   "global",
+   400,
+   80
+  ]
+ },
+ "coco": {
+  "single": 74.19302368164062,
+  "single_localcls": 75.36579895019531,
+  "multiscale": 78.23004150390625,
+  "cfg_ms": [
+   "single",
+   0.1,
+   "mean_g",
+   "g+maxlocal",
+   800,
+   80
+  ],
+  "cfg_ss": [
+   "single",
+   0.1,
+   "view0",
+   "global",
+   800,
+   80
+  ]
+ }
+}

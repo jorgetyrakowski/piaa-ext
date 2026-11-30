@@ -1,0 +1,65 @@
+{
+ "joint": [
+  "scene",
+  100.0,
+  "mean_g",
+  "g+maxlocal",
+  0.5,
+  400,
+  10
+ ],
+ "rows": {
+  "voc07": {
+   "own": [
+    "scene",
+    100.0,
+    "mean_g",
+    "g+maxlocal",
+    0.5,
+    100,
+    40
+   ],
+   "own_test": 94.59881591796875,
+   "joint_test": 93.3519058227539
+  },
+  "voc12": {
+   "own": [
+    "single",
+    100.0,
+    "mean_g",
+    "g+maxlocal",
+    0.5,
+    100,
+    40
+   ],
+   "own_test": 94.2269515991211,
+   "joint_test": 92.90019989013672
+  },
+  "coco": {
+   "own": [
+    "single",
+    0.1,
+    "max_all",
+    "g+maxlocal",
+    0.5,
+    200,
+    80
+   ],
+   "own_test": 80.25154113769531,
+   "joint_test": 78.23628234863281
+  },
+  "nus": {
+   "own": [
+    "scene",
+    100.0,
+    "mean_g",
+    "g+maxlocal",
+    0.5,
+    800,
+    20
+   ],
+   "own_test": 53.56163024902344,
+   "joint_test": 53.46251678466797
+  }
+ }
+}

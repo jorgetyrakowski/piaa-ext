@@ -1,0 +1,25 @@
+{
+ "rows": {
+  "voc07": {
+   "own_cfg": [
+    "single",
+    100.0,
+    "mean_g",
+    "g+maxlocal",
+    400,
+    80
+   ],
+   "own_test": 93.83633422851562,
+   "own_train": 93.78691864013672,
+   "voc_cfg": [
+    "single",
+    100.0,
+    "mean_g",
+    "g+maxlocal",
+    400,
+    80
+   ],
+   "voc_test": 93.83633422851562
+  }
+ }
+}

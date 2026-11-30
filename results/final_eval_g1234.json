@@ -1,0 +1,46 @@
+{
+ "rows": {
+  "voc07": {
+   "own_cfg": [
+    "scene",
+    100.0,
+    "mean_g",
+    "g+maxlocal",
+    100,
+    40
+   ],
+   "own_test": 94.42633056640625,
+   "own_train": 94.30744934082031,
+   "voc_cfg": [
+    "scene",
+    100.0,
+    "mean_g",
+    "g+maxlocal",
+    100,
+    40
+   ],
+   "voc_test": 94.42633056640625
+  },
+  "coco": {
+   "own_cfg": [
+    "single",
+    0.1,
+    "max_all",
+    "g+maxlocal",
+    200,
+    80
+   ],
+   "own_test": 79.1129379272461,
+   "own_train": 78.90166473388672,
+   "voc_cfg": [
+    "scene",
+    100.0,
+    "mean_g",
+    "g+maxlocal",
+    100,
+    40
+   ],
+   "voc_test": 71.72775268554688
+  }
+ }
+}

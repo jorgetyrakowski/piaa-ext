@@ -1,0 +1,19 @@
+# upstream reference clone (kept pristine)
+PIAA/
+# data & caches
+data/
+cache/
+downloads/
+*.pth
+*.npy
+*.memmap
+logs/
+paper.pdf
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+logs/
+report/*.aux
+report/*.log
+report/*.out
+report/build.log

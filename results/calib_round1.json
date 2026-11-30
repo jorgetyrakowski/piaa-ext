@@ -1,0 +1,440 @@
+{
+ "voc07": {
+  "U  upstream (per-dataset temps)": {
+   "train": 92.4014663696289,
+   "test": 92.73468017578125
+  },
+  "U1 upstream (single VOC config)": {
+   "train": 92.4014663696289,
+   "test": 92.73468017578125
+  },
+  "G  GMM[raw]": {
+   "train": 80.18492126464844,
+   "test": 79.80734252929688
+  },
+  "NB GMM1d-sum[raw]": {
+   "train": 81.1192398071289,
+   "test": 80.73351287841797
+  },
+  "Z  zsum[raw]": {
+   "train": 90.6286849975586,
+   "test": 91.19303131103516
+  },
+  "SUP logreg[raw] (train labels!)": {
+   "train": 91.89910125732422,
+   "test": 92.47267150878906
+  },
+  "G  GMM[rawlog]": {
+   "train": 81.90570831298828,
+   "test": 81.5245361328125
+  },
+  "NB GMM1d-sum[rawlog]": {
+   "train": 82.4119873046875,
+   "test": 82.07819366455078
+  },
+  "Z  zsum[rawlog]": {
+   "train": 90.58892059326172,
+   "test": 91.14387512207031
+  },
+  "SUP logreg[rawlog] (train labels!)": {
+   "train": 91.8951187133789,
+   "test": 92.47117614746094
+  },
+  "G  GMM[center]": {
+   "train": 82.0533218383789,
+   "test": 81.77369689941406
+  },
+  "NB GMM1d-sum[center]": {
+   "train": 81.38233947753906,
+   "test": 80.60855102539062
+  },
+  "Z  zsum[center]": {
+   "train": 91.50916290283203,
+   "test": 91.7376708984375
+  },
+  "SUP logreg[center] (train labels!)": {
+   "train": 92.15522003173828,
+   "test": 92.50651550292969
+  },
+  "G  GMM[centerlog]": {
+   "train": 82.93226623535156,
+   "test": 82.78840637207031
+  },
+  "NB GMM1d-sum[centerlog]": {
+   "train": 82.13215637207031,
+   "test": 81.41828918457031
+  },
+  "Z  zsum[centerlog]": {
+   "train": 91.4678726196289,
+   "test": 91.69218444824219
+  },
+  "SUP logreg[centerlog] (train labels!)": {
+   "train": 92.12752532958984,
+   "test": 92.4854965209961
+  },
+  "G  GMM[stdz]": {
+   "train": 78.96113586425781,
+   "test": 78.67974853515625
+  },
+  "NB GMM1d-sum[stdz]": {
+   "train": 78.98430633544922,
+   "test": 78.57984924316406
+  },
+  "Z  zsum[stdz]": {
+   "train": 91.53861999511719,
+   "test": 91.70264434814453
+  },
+  "SUP logreg[stdz] (train labels!)": {
+   "train": 92.07306671142578,
+   "test": 92.2734603881836
+  },
+  "G  GMM[stdzlog]": {
+   "train": 80.32513427734375,
+   "test": 79.92073059082031
+  },
+  "NB GMM1d-sum[stdzlog]": {
+   "train": 79.89921569824219,
+   "test": 79.33570861816406
+  },
+  "Z  zsum[stdzlog]": {
+   "train": 91.50242614746094,
+   "test": 91.66169738769531
+  },
+  "SUP logreg[stdzlog] (train labels!)": {
+   "train": 92.04762268066406,
+   "test": 92.2481460571289
+  },
+  "G  GMM[raw+center]": {
+   "train": 78.41202545166016,
+   "test": 77.8014907836914
+  },
+  "Z  zsum[raw+center]": {
+   "train": 91.40869140625,
+   "test": 91.71330261230469
+  },
+  "SUP logreg[raw+center] (train labels!)": {
+   "train": 92.28067016601562,
+   "test": 92.70072937011719
+  },
+  "G  GMM[raw+stdz]": {
+   "train": 77.48832702636719,
+   "test": 77.28196716308594
+  },
+  "Z  zsum[raw+stdz]": {
+   "train": 91.72196960449219,
+   "test": 91.99969482421875
+  },
+  "SUP logreg[raw+stdz] (train labels!)": {
+   "train": 92.67265319824219,
+   "test": 93.02668762207031
+  },
+  "G  GMM[upT]": {
+   "train": 88.49152374267578,
+   "test": 88.39147186279297
+  },
+  "NB GMM1d-sum[upT]": {
+   "train": 84.56060791015625,
+   "test": 85.4240493774414
+  },
+  "Z  zsum[upT]": {
+   "train": 91.80274963378906,
+   "test": 92.0493392944336
+  },
+  "SUP logreg[upT] (train labels!)": {
+   "train": 92.34416198730469,
+   "test": 92.6427001953125
+  }
+ },
+ "coco": {
+  "U  upstream (per-dataset temps)": {
+   "train": 72.87181091308594,
+   "test": 73.19464874267578
+  },
+  "U1 upstream (single VOC config)": {
+   "train": 73.34906005859375,
+   "test": 73.57328033447266
+  },
+  "G  GMM[raw]": {
+   "train": 52.38471603393555,
+   "test": 52.470069885253906
+  },
+  "NB GMM1d-sum[raw]": {
+   "train": 54.136451721191406,
+   "test": 54.2244987487793
+  },
+  "Z  zsum[raw]": {
+   "train": 70.27857971191406,
+   "test": 70.41120910644531
+  },
+  "SUP logreg[raw] (train labels!)": {
+   "train": 72.1256332397461,
+   "test": 72.27327728271484
+  },
+  "G  GMM[rawlog]": {
+   "train": 55.467041015625,
+   "test": 55.57697296142578
+  },
+  "NB GMM1d-sum[rawlog]": {
+   "train": 57.09693145751953,
+   "test": 57.25502395629883
+  },
+  "Z  zsum[rawlog]": {
+   "train": 70.21617126464844,
+   "test": 70.3369140625
+  },
+  "SUP logreg[rawlog] (train labels!)": {
+   "train": 72.20037078857422,
+   "test": 72.34769439697266
+  },
+  "G  GMM[center]": {
+   "train": 52.00994873046875,
+   "test": 52.09339141845703
+  },
+  "NB GMM1d-sum[center]": {
+   "train": 52.39244842529297,
+   "test": 52.406455993652344
+  },
+  "Z  zsum[center]": {
+   "train": 71.19451904296875,
+   "test": 71.36488342285156
+  },
+  "SUP logreg[center] (train labels!)": {
+   "train": 72.37985229492188,
+   "test": 72.57667541503906
+  },
+  "G  GMM[centerlog]": {
+   "train": 54.431800842285156,
+   "test": 54.54999923706055
+  },
+  "NB GMM1d-sum[centerlog]": {
+   "train": 54.485816955566406,
+   "test": 54.57697677612305
+  },
+  "Z  zsum[centerlog]": {
+   "train": 71.09097290039062,
+   "test": 71.24958801269531
+  },
+  "SUP logreg[centerlog] (train labels!)": {
+   "train": 72.3436508178711,
+   "test": 72.53254699707031
+  },
+  "G  GMM[stdz]": {
+   "train": 52.7652702331543,
+   "test": 52.82001876831055
+  },
+  "NB GMM1d-sum[stdz]": {
+   "train": 53.32427978515625,
+   "test": 53.42578887939453
+  },
+  "Z  zsum[stdz]": {
+   "train": 71.90528106689453,
+   "test": 72.09559631347656
+  },
+  "SUP logreg[stdz] (train labels!)": {
+   "train": 72.8301010131836,
+   "test": 73.03054809570312
+  },
+  "G  GMM[stdzlog]": {
+   "train": 55.58736038208008,
+   "test": 55.821998596191406
+  },
+  "NB GMM1d-sum[stdzlog]": {
+   "train": 55.71138381958008,
+   "test": 55.952598571777344
+  },
+  "Z  zsum[stdzlog]": {
+   "train": 71.7741470336914,
+   "test": 71.95481872558594
+  },
+  "SUP logreg[stdzlog] (train labels!)": {
+   "train": 72.80101013183594,
+   "test": 72.98912811279297
+  },
+  "G  GMM[raw+center]": {
+   "train": 51.40971755981445,
+   "test": 51.44609832763672
+  },
+  "Z  zsum[raw+center]": {
+   "train": 70.30474853515625,
+   "test": 70.449951171875
+  },
+  "SUP logreg[raw+center] (train labels!)": {
+   "train": 72.7379379272461,
+   "test": 72.90576934814453
+  },
+  "G  GMM[raw+stdz]": {
+   "train": 50.833526611328125,
+   "test": 50.807273864746094
+  },
+  "Z  zsum[raw+stdz]": {
+   "train": 70.98484802246094,
+   "test": 71.16111755371094
+  },
+  "SUP logreg[raw+stdz] (train labels!)": {
+   "train": 73.34203338623047,
+   "test": 73.51671600341797
+  },
+  "G  GMM[upT]": {
+   "train": 56.427757263183594,
+   "test": 56.77927780151367
+  },
+  "NB GMM1d-sum[upT]": {
+   "train": 60.47844314575195,
+   "test": 60.4798583984375
+  },
+  "Z  zsum[upT]": {
+   "train": 72.530029296875,
+   "test": 72.82294464111328
+  },
+  "SUP logreg[upT] (train labels!)": {
+   "train": 73.08556365966797,
+   "test": 73.35980224609375
+  }
+ },
+ "nus": {
+  "U  upstream (per-dataset temps)": {
+   "train": 50.825340270996094,
+   "test": 50.70128631591797
+  },
+  "U1 upstream (single VOC config)": {
+   "train": 44.84810256958008,
+   "test": 44.88247299194336
+  },
+  "G  GMM[raw]": {
+   "train": 25.96599578857422,
+   "test": 25.950817108154297
+  },
+  "NB GMM1d-sum[raw]": {
+   "train": 27.387102127075195,
+   "test": 27.415681838989258
+  },
+  "Z  zsum[raw]": {
+   "train": 49.040626525878906,
+   "test": 49.1046142578125
+  },
+  "SUP logreg[raw] (train labels!)": {
+   "train": 49.192901611328125,
+   "test": 48.96738815307617
+  },
+  "G  GMM[rawlog]": {
+   "train": 26.082006454467773,
+   "test": 26.053117752075195
+  },
+  "NB GMM1d-sum[rawlog]": {
+   "train": 27.506160736083984,
+   "test": 27.534257888793945
+  },
+  "Z  zsum[rawlog]": {
+   "train": 49.063812255859375,
+   "test": 49.11781692504883
+  },
+  "SUP logreg[rawlog] (train labels!)": {
+   "train": 49.21727752685547,
+   "test": 48.99012756347656
+  },
+  "G  GMM[center]": {
+   "train": 26.53943634033203,
+   "test": 26.50572967529297
+  },
+  "NB GMM1d-sum[center]": {
+   "train": 25.894603729248047,
+   "test": 25.90580940246582
+  },
+  "Z  zsum[center]": {
+   "train": 49.83993911743164,
+   "test": 49.65016174316406
+  },
+  "SUP logreg[center] (train labels!)": {
+   "train": 50.48896789550781,
+   "test": 50.223514556884766
+  },
+  "G  GMM[centerlog]": {
+   "train": 26.654109954833984,
+   "test": 26.633024215698242
+  },
+  "NB GMM1d-sum[centerlog]": {
+   "train": 26.016311645507812,
+   "test": 26.025314331054688
+  },
+  "Z  zsum[centerlog]": {
+   "train": 49.92343521118164,
+   "test": 49.7618522644043
+  },
+  "SUP logreg[centerlog] (train labels!)": {
+   "train": 50.512290954589844,
+   "test": 50.27131652832031
+  },
+  "G  GMM[stdz]": {
+   "train": 26.21111297607422,
+   "test": 26.23180389404297
+  },
+  "NB GMM1d-sum[stdz]": {
+   "train": 25.52306365966797,
+   "test": 25.551212310791016
+  },
+  "Z  zsum[stdz]": {
+   "train": 49.280479431152344,
+   "test": 48.94796371459961
+  },
+  "SUP logreg[stdz] (train labels!)": {
+   "train": 49.641597747802734,
+   "test": 49.373756408691406
+  },
+  "G  GMM[stdzlog]": {
+   "train": 26.509862899780273,
+   "test": 26.533939361572266
+  },
+  "NB GMM1d-sum[stdzlog]": {
+   "train": 25.600482940673828,
+   "test": 25.62710952758789
+  },
+  "Z  zsum[stdzlog]": {
+   "train": 49.26001739501953,
+   "test": 49.010894775390625
+  },
+  "SUP logreg[stdzlog] (train labels!)": {
+   "train": 49.66958999633789,
+   "test": 49.399749755859375
+  },
+  "G  GMM[raw+center]": {
+   "train": 25.386377334594727,
+   "test": 25.339740753173828
+  },
+  "Z  zsum[raw+center]": {
+   "train": 40.3066520690918,
+   "test": 40.098976135253906
+  },
+  "SUP logreg[raw+center] (train labels!)": {
+   "train": 50.501197814941406,
+   "test": 50.25804138183594
+  },
+  "G  GMM[raw+stdz]": {
+   "train": 25.019245147705078,
+   "test": 24.965885162353516
+  },
+  "Z  zsum[raw+stdz]": {
+   "train": 40.395042419433594,
+   "test": 40.18730163574219
+  },
+  "SUP logreg[raw+stdz] (train labels!)": {
+   "train": 49.99265670776367,
+   "test": 49.77355194091797
+  },
+  "G  GMM[upT]": {
+   "train": 26.308162689208984,
+   "test": 26.29414939880371
+  },
+  "NB GMM1d-sum[upT]": {
+   "train": 27.735658645629883,
+   "test": 27.721782684326172
+  },
+  "Z  zsum[upT]": {
+   "train": 48.2196044921875,
+   "test": 47.987327575683594
+  },
+  "SUP logreg[upT] (train labels!)": {
+   "train": 48.359432220458984,
+   "test": 48.09314727783203
+  }
+ }
+}

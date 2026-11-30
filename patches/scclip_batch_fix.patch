@@ -1,0 +1,98 @@
+--- a/scclip/model.py
++++ b/scclip/model.py
+@@ -274,6 +274,14 @@
+         self.multi_start_idx = 3
+         self.multi_end_idx = 10
+         self.res_cls = 0.3
++        self.batch_fix = True  # [PIAA-ext] set False to reproduce upstream (batch-mixing) behaviour
++
++    @staticmethod
++    def _outlier_mask(outlier_indices, B, H, W, device, dtype):
++        mask = torch.zeros(B, H * W, device=device, dtype=dtype)
++        for b, idx in enumerate(outlier_indices):
++            mask[b, idx] = 1
++        return mask.view(B, 1, H, W)
+     
+     def forward(self, x: torch.Tensor, return_all=False):
+         B, nc, w, h = x.shape
+@@ -300,19 +308,15 @@
+                 # 转置为 [batch_size, seq_len-1, feat_dim] 以传入 LOF
+                 patches_for_lof = x[1:, ...].permute(1, 0, 2)  # [B, num_patches, feat_dim]
+                 outlier_indices, LOF_scores = lof_pytorch(patches_for_lof, n_neighbors=30, contamination=0.05)
+-                
+-                # 处理批处理情况：统一转换为单个张量或列表
+-                if B == 1:
+-                    # 单张图片：outlier_indices 已经是张量
+-                    if not isinstance(outlier_indices, torch.Tensor):
+-                        outlier_indices = outlier_indices[0]  # 如果是列表则取第一个
++                if not isinstance(outlier_indices, list):
++                    outlier_indices = [outlier_indices]
++                if self.batch_fix:
++                    # [PIAA-ext fix] per-image outlier mask (upstream used image 0's outliers for the whole batch)
++                    top_indices = self._outlier_mask(outlier_indices, B, feat_w, feat_h, x.device, x.dtype)
+                 else:
+-                    # 多张图片：outlier_indices 是列表，使用第一张图的索引
+-                    if isinstance(outlier_indices, list):
+-                        outlier_indices = outlier_indices[0]
+-                
+-                top_indices = [(torch.div(index, feat_w, rounding_mode='trunc'), index % feat_w) for index in outlier_indices]
+-                
++                    oi = outlier_indices[0]
++                    top_indices = [(torch.div(index, feat_w, rounding_mode='trunc'), index % feat_w) for index in oi]
++
+                 feature_map = x[1:, :, :].permute(1, 2, 0).reshape(B, self.width, feat_w, feat_h)
+                 feature_map = self.mean_interpolation(feature_map, top_indices)
+                 x = feature_map.reshape(B, self.width, feat_w * feat_h).permute(2, 0, 1)
+@@ -366,9 +370,16 @@
+         k = k.contiguous().view(-1, bsz * num_heads, head_dim).transpose(0, 1)
+         v = v.contiguous().view(-1, bsz * num_heads, head_dim).transpose(0, 1)
+ 
+-        mid_simi = (mid_simi - torch.mean(mid_simi)) * 3.0
+-        mid_simi[mid_simi < 0.0] = float('-inf')
+-        mid_simi = mid_simi.repeat(num_heads, 1, 1)
++        if self.batch_fix:
++            # [PIAA-ext fix] per-image centering, and expand heads in the same (batch-major) order as q/k/v.
++            # Upstream: global batch mean + .repeat() (head-major) -> image b used similarity maps of other images.
++            mid_simi = (mid_simi - mid_simi.mean(dim=(1, 2), keepdim=True)) * 3.0
++            mid_simi[mid_simi < 0.0] = float('-inf')
++            mid_simi = mid_simi.repeat_interleave(num_heads, dim=0)
++        else:
++            mid_simi = (mid_simi - torch.mean(mid_simi)) * 3.0
++            mid_simi[mid_simi < 0.0] = float('-inf')
++            mid_simi = mid_simi.repeat(num_heads, 1, 1)
+         attn_weights = F.softmax(mid_simi, dim=-1)
+         k_attn = torch.bmm(k, k.transpose(1, 2)) * scale
+         attn_weights += F.softmax(k_attn, dim=-1)
+@@ -392,10 +403,14 @@
+ 
+         kernel = torch.ones(C, 1, 3, 3, device=device, dtype=dtype)
+         kernel[:, 0, 1, 1] = 0
+-        mask = torch.ones((H, W), device=device, dtype=dtype)
+-        indices = torch.tensor(top_indices, dtype=torch.long, device=device)
+-        mask[indices[:, 0], indices[:, 1]] = 0
+-        mask = mask.unsqueeze(0).unsqueeze(0)
++        if isinstance(top_indices, torch.Tensor):  # [PIAA-ext fix] per-image outlier mask [B,1,H,W], 1 = outlier
++            top_indices_mask = top_indices.to(dtype)
++            mask = 1 - top_indices_mask
++        else:
++            mask = torch.ones((H, W), device=device, dtype=dtype)
++            indices = torch.tensor(top_indices, dtype=torch.long, device=device)
++            mask[indices[:, 0], indices[:, 1]] = 0
++            mask = mask.unsqueeze(0).unsqueeze(0)
+         masked_feature_map = feature_map * mask
+         padded_feature_map = F.pad(masked_feature_map, (1, 1, 1, 1), mode='constant', value=0)
+         padded_mask = F.pad(mask, (1, 1, 1, 1), mode='constant', value=0)
+@@ -405,9 +420,10 @@
+         safe_valid_neighbors = valid_neighbors.clone()
+         safe_valid_neighbors[safe_valid_neighbors == 0] = 1
+         mean_neighbors = neighbor_sum / safe_valid_neighbors
+-        top_indices_mask = torch.zeros((H, W), device=device, dtype=dtype)
+-        top_indices_mask[indices[:, 0], indices[:, 1]] = 1
+-        top_indices_mask = top_indices_mask.unsqueeze(0).unsqueeze(0)
++        if not isinstance(top_indices, torch.Tensor):
++            top_indices_mask = torch.zeros((H, W), device=device, dtype=dtype)
++            top_indices_mask[indices[:, 0], indices[:, 1]] = 1
++            top_indices_mask = top_indices_mask.unsqueeze(0).unsqueeze(0)
+         update_mask = top_indices_mask * valid_neighbor_mask
+         feature_map = feature_map * (1 - update_mask) + mean_neighbors * update_mask
+         return feature_map

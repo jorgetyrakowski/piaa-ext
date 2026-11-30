@@ -1,0 +1,734 @@
+{
+ "per_class": [
+  {
+   "cls": "person",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.990234375,
+   "n2": 54,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "bicycle",
+   "n1": 512,
+   "present1": 0.970703125,
+   "inbox1": 0.908203125,
+   "n2": 86,
+   "present2": 1.0,
+   "inbox2": 0.9418604651162791
+  },
+  {
+   "cls": "car",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.98046875,
+   "n2": 97,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "motorcycle",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.958984375,
+   "n2": 68,
+   "present2": 1.0,
+   "inbox2": 0.9264705882352942
+  },
+  {
+   "cls": "airplane",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.857421875,
+   "n2": 53,
+   "present2": 1.0,
+   "inbox2": 0.9056603773584906
+  },
+  {
+   "cls": "bus",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.994140625,
+   "n2": 83,
+   "present2": 1.0,
+   "inbox2": 0.9879518072289156
+  },
+  {
+   "cls": "train",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.96875,
+   "n2": 81,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "truck",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.994140625,
+   "n2": 79,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "boat",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.947265625,
+   "n2": 97,
+   "present2": 1.0,
+   "inbox2": 0.9278350515463918
+  },
+  {
+   "cls": "traffic light",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.88671875,
+   "n2": 81,
+   "present2": 1.0,
+   "inbox2": 0.9012345679012346
+  },
+  {
+   "cls": "fire hydrant",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.9765625,
+   "n2": 74,
+   "present2": 1.0,
+   "inbox2": 0.972972972972973
+  },
+  {
+   "cls": "stop sign",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.99609375,
+   "n2": 75,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "parking meter",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.96875,
+   "n2": 68,
+   "present2": 1.0,
+   "inbox2": 0.9411764705882353
+  },
+  {
+   "cls": "bench",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.9765625,
+   "n2": 88,
+   "present2": 1.0,
+   "inbox2": 0.9659090909090909
+  },
+  {
+   "cls": "bird",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.931640625,
+   "n2": 57,
+   "present2": 1.0,
+   "inbox2": 0.9824561403508771
+  },
+  {
+   "cls": "cat",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.998046875,
+   "n2": 71,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "dog",
+   "n1": 512,
+   "present1": 0.974609375,
+   "inbox1": 0.9375,
+   "n2": 93,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "horse",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.98046875,
+   "n2": 83,
+   "present2": 1.0,
+   "inbox2": 0.9759036144578314
+  },
+  {
+   "cls": "sheep",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.998046875,
+   "n2": 24,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "cow",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.990234375,
+   "n2": 68,
+   "present2": 1.0,
+   "inbox2": 0.9852941176470589
+  },
+  {
+   "cls": "elephant",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 1.0,
+   "n2": 89,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "bear",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.96875,
+   "n2": 67,
+   "present2": 1.0,
+   "inbox2": 0.9701492537313433
+  },
+  {
+   "cls": "zebra",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 1.0,
+   "n2": 99,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "giraffe",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.99609375,
+   "n2": 101,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "backpack",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.884765625,
+   "n2": 93,
+   "present2": 1.0,
+   "inbox2": 0.9354838709677419
+  },
+  {
+   "cls": "umbrella",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.99609375,
+   "n2": 76,
+   "present2": 1.0,
+   "inbox2": 0.9736842105263158
+  },
+  {
+   "cls": "handbag",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.96484375,
+   "n2": 84,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "tie",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.9609375,
+   "n2": 59,
+   "present2": 1.0,
+   "inbox2": 0.9830508474576272
+  },
+  {
+   "cls": "suitcase",
+   "n1": 512,
+   "present1": 0.94921875,
+   "inbox1": 0.931640625,
+   "n2": 101,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "frisbee",
+   "n1": 512,
+   "present1": 0.998046875,
+   "inbox1": 0.8828125,
+   "n2": 89,
+   "present2": 1.0,
+   "inbox2": 0.9101123595505618
+  },
+  {
+   "cls": "skis",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.576171875,
+   "n2": 94,
+   "present2": 1.0,
+   "inbox2": 0.5319148936170213
+  },
+  {
+   "cls": "snowboard",
+   "n1": 512,
+   "present1": 0.888671875,
+   "inbox1": 0.568359375,
+   "n2": 68,
+   "present2": 0.9117647058823529,
+   "inbox2": 0.27941176470588236
+  },
+  {
+   "cls": "sports ball",
+   "n1": 512,
+   "present1": 0.998046875,
+   "inbox1": 0.861328125,
+   "n2": 103,
+   "present2": 1.0,
+   "inbox2": 0.9805825242718447
+  },
+  {
+   "cls": "kite",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.62109375,
+   "n2": 89,
+   "present2": 1.0,
+   "inbox2": 0.48314606741573035
+  },
+  {
+   "cls": "baseball bat",
+   "n1": 512,
+   "present1": 0.994140625,
+   "inbox1": 0.853515625,
+   "n2": 80,
+   "present2": 1.0,
+   "inbox2": 0.8625
+  },
+  {
+   "cls": "baseball glove",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.986328125,
+   "n2": 48,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "skateboard",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.77734375,
+   "n2": 74,
+   "present2": 1.0,
+   "inbox2": 0.7432432432432432
+  },
+  {
+   "cls": "surfboard",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.97265625,
+   "n2": 79,
+   "present2": 1.0,
+   "inbox2": 0.9113924050632911
+  },
+  {
+   "cls": "tennis racket",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.921875,
+   "n2": 91,
+   "present2": 1.0,
+   "inbox2": 0.9010989010989011
+  },
+  {
+   "cls": "bottle",
+   "n1": 512,
+   "present1": 0.998046875,
+   "inbox1": 0.962890625,
+   "n2": 82,
+   "present2": 1.0,
+   "inbox2": 0.975609756097561
+  },
+  {
+   "cls": "wine glass",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.943359375,
+   "n2": 77,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "cup",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.962890625,
+   "n2": 63,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "fork",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.966796875,
+   "n2": 73,
+   "present2": 1.0,
+   "inbox2": 0.9726027397260274
+  },
+  {
+   "cls": "knife",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.982421875,
+   "n2": 67,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "spoon",
+   "n1": 512,
+   "present1": 0.947265625,
+   "inbox1": 0.876953125,
+   "n2": 92,
+   "present2": 1.0,
+   "inbox2": 0.9565217391304348
+  },
+  {
+   "cls": "bowl",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.9765625,
+   "n2": 82,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "banana",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.99609375,
+   "n2": 70,
+   "present2": 1.0,
+   "inbox2": 0.9857142857142858
+  },
+  {
+   "cls": "apple",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.9921875,
+   "n2": 83,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "sandwich",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.97265625,
+   "n2": 84,
+   "present2": 1.0,
+   "inbox2": 0.9880952380952381
+  },
+  {
+   "cls": "orange",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.974609375,
+   "n2": 60,
+   "present2": 1.0,
+   "inbox2": 0.95
+  },
+  {
+   "cls": "broccoli",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.998046875,
+   "n2": 64,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "carrot",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.994140625,
+   "n2": 90,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "hot dog",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.986328125,
+   "n2": 75,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "pizza",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.970703125,
+   "n2": 75,
+   "present2": 1.0,
+   "inbox2": 0.96
+  },
+  {
+   "cls": "donut",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.982421875,
+   "n2": 61,
+   "present2": 1.0,
+   "inbox2": 0.9672131147540983
+  },
+  {
+   "cls": "cake",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.91015625,
+   "n2": 84,
+   "present2": 1.0,
+   "inbox2": 0.7619047619047619
+  },
+  {
+   "cls": "chair",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.978515625,
+   "n2": 67,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "couch",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.986328125,
+   "n2": 76,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "potted plant",
+   "n1": 512,
+   "present1": 0.947265625,
+   "inbox1": 0.916015625,
+   "n2": 91,
+   "present2": 1.0,
+   "inbox2": 0.989010989010989
+  },
+  {
+   "cls": "bed",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.982421875,
+   "n2": 100,
+   "present2": 1.0,
+   "inbox2": 0.98
+  },
+  {
+   "cls": "dining table",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.970703125,
+   "n2": 66,
+   "present2": 1.0,
+   "inbox2": 0.9848484848484849
+  },
+  {
+   "cls": "toilet",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.87109375,
+   "n2": 60,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "tv",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.806640625,
+   "n2": 83,
+   "present2": 1.0,
+   "inbox2": 0.7831325301204819
+  },
+  {
+   "cls": "laptop",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.984375,
+   "n2": 75,
+   "present2": 1.0,
+   "inbox2": 0.9866666666666667
+  },
+  {
+   "cls": "mouse",
+   "n1": 512,
+   "present1": 0.75,
+   "inbox1": 0.69921875,
+   "n2": 85,
+   "present2": 1.0,
+   "inbox2": 0.9647058823529412
+  },
+  {
+   "cls": "remote",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.962890625,
+   "n2": 48,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "keyboard",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 1.0,
+   "n2": 97,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "cell phone",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.9296875,
+   "n2": 90,
+   "present2": 1.0,
+   "inbox2": 0.9555555555555556
+  },
+  {
+   "cls": "microwave",
+   "n1": 512,
+   "present1": 0.982421875,
+   "inbox1": 0.95703125,
+   "n2": 70,
+   "present2": 1.0,
+   "inbox2": 0.9714285714285714
+  },
+  {
+   "cls": "oven",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.95703125,
+   "n2": 77,
+   "present2": 1.0,
+   "inbox2": 0.9090909090909091
+  },
+  {
+   "cls": "toaster",
+   "n1": 512,
+   "present1": 0.4765625,
+   "inbox1": 0.42578125,
+   "n2": 74,
+   "present2": 0.581081081081081,
+   "inbox2": 0.581081081081081
+  },
+  {
+   "cls": "sink",
+   "n1": 512,
+   "present1": 0.970703125,
+   "inbox1": 0.78515625,
+   "n2": 80,
+   "present2": 0.9875,
+   "inbox2": 0.825
+  },
+  {
+   "cls": "refrigerator",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.99609375,
+   "n2": 68,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "book",
+   "n1": 512,
+   "present1": 0.99609375,
+   "inbox1": 0.974609375,
+   "n2": 57,
+   "present2": 1.0,
+   "inbox2": 0.9649122807017544
+  },
+  {
+   "cls": "clock",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.935546875,
+   "n2": 71,
+   "present2": 1.0,
+   "inbox2": 0.9859154929577465
+  },
+  {
+   "cls": "vase",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.931640625,
+   "n2": 82,
+   "present2": 1.0,
+   "inbox2": 0.9024390243902439
+  },
+  {
+   "cls": "scissors",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.9375,
+   "n2": 77,
+   "present2": 1.0,
+   "inbox2": 0.987012987012987
+  },
+  {
+   "cls": "teddy bear",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.998046875,
+   "n2": 94,
+   "present2": 1.0,
+   "inbox2": 1.0
+  },
+  {
+   "cls": "hair drier",
+   "n1": 512,
+   "present1": 0.58984375,
+   "inbox1": 0.37109375,
+   "n2": 73,
+   "present2": 0.9178082191780822,
+   "inbox2": 0.8082191780821918
+  },
+  {
+   "cls": "toothbrush",
+   "n1": 512,
+   "present1": 1.0,
+   "inbox1": 0.9453125,
+   "n2": 78,
+   "present2": 1.0,
+   "inbox2": 0.9615384615384616
+  }
+ ],
+ "stage1": {
+  "n": 40960,
+  "present": 0.9803955078125,
+  "inbox": 0.9214599609375
+ },
+ "stage2": {
+  "n": 6185,
+  "present": 0.9928860145513339,
+  "inbox": 0.9351657235246564
+ }
+}

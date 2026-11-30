@@ -1,0 +1,23 @@
+{
+ "voc07": {
+  "single": 92.5440444946289,
+  "single_localcls": 93.1175765991211,
+  "multiscale": 94.00172424316406,
+  "cfg_ms": [
+   "single",
+   100.0,
+   "mean_g",
+   "g+maxlocal",
+   400,
+   80
+  ],
+  "cfg_ss": [
+   "single",
+   100.0,
+   "view0",
+   "global",
+   400,
+   80
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "rows": {
+  "coco": {
+   "own_cfg": [
+    "single",
+    0.1,
+    "mean_g",
+    "g+maxlocal",
+    800,
+    80
+   ],
+   "own_test": 78.23004150390625,
+   "own_train": 78.05194091796875,
+   "voc_cfg": null,
+   "voc_test": null
+  }
+ }
+}
