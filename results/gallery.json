@@ -1,0 +1,11 @@
+{
+ "about": "Examples of report Fig. 4, chosen by the team from the candidate sheets of tools/fig_candidates.py (top images by per-image recall@k gain of ours over PIAA in each category). index = position in the test split list.",
+ "examples": [
+  {"dataset": "coco", "index": 28428, "title": "secondary object", "class": "mouse", "wrong": false},
+  {"dataset": "coco", "index": 915, "title": "small object", "class": "frisbee", "wrong": false},
+  {"dataset": "coco", "index": 28872, "title": "at the border", "class": "dog", "wrong": false},
+  {"dataset": "nus", "index": 16223, "title": "scene concept", "class": "plants", "wrong": false},
+  {"dataset": "coco", "index": 8643, "title": "several objects", "class": "banana", "wrong": false},
+  {"dataset": "coco", "index": 6753, "title": "failure case", "class": "bird", "wrong": true}
+ ]
+}

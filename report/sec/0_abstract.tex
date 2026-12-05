@@ -1,0 +1,11 @@
+\begin{abstract}
+Multi-label recognition asks a model to name \emph{every} object and concept in an image. Vision--language models such as CLIP can do this for any vocabulary without training, but their single image embedding favours the most salient object and misses small or secondary ones. PIAA (ICML 2026) addresses this by classifying image \emph{patches} with a classifier learned, without labels, from confident patches of unlabeled images.
+
+We reproduce PIAA and find two problems. Its reported numbers depend on per-dataset temperatures that are set in its code but not reported, and its dense encoder has a bug that makes features depend on the other images in a batch. Starting from a corrected baseline, we revisit three of its design choices: \emph{where} the model looks, \emph{which} patches its classifier learns from, and \emph{how} the whole image is scored. Our training-free pipeline adds multi-scale and full-frame image crops, a more diverse and context-subtracted patch bank, a stronger image-level branch, refinement with similar unlabeled images, and a simple evidence-scaling rule.
+
+Every choice is made on training labels, and each test set is evaluated once. On VOC2007, VOC2012, MS-COCO and NUS-WIDE our pipeline reaches 96.3, 96.3, 85.7 and 57.1 mAP, between 3.6 and 12.1 points above the corrected baseline. On COCO, AP on small objects rises from 21.3 to 36.3, and AP on objects outside the image centre from 14.8 to 34.7.
+\end{abstract}
+
+\begin{IEEEkeywords}
+multi-label recognition, open-vocabulary, CLIP, training-free, patch-level inference
+\end{IEEEkeywords}

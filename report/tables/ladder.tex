@@ -1,0 +1,22 @@
+\begin{table*}[t]\centering\small\setlength{\tabcolsep}{4pt}
+\caption{From the baseline to the final pipeline. Each row unlocks one more group of choices; all groups unlocked so far are re-selected on train labels together with the fusion temperatures. $\Delta$: test mAP gain over the previous row with its 95\% paired-bootstrap CI. The order follows Sec.~\ref{sec:method}; Tab.~\ref{tab:components} gives order-free views.}
+\label{tab:ladder}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrlrlrlrl}
+\toprule
+ & \multicolumn{2}{c}{VOC07} & \multicolumn{2}{c}{VOC12} & \multicolumn{2}{c}{COCO} & \multicolumn{2}{c}{NUS} \\
+ & mAP & $\Delta$ [CI] & mAP & $\Delta$ [CI] & mAP & $\Delta$ [CI] & mAP & $\Delta$ [CI] \\
+\midrule
+PIAA (paper) & 92.5 & & 92.2 & & 73.2 & & 50.6 & \\
+B0: PIAA, batch-fixed, temperatures on train & 92.73 & & 92.35 & & 73.54 & & 50.65 & \\
++ text & 92.97 & +0.24 {\scriptsize[+0.14, +0.35]} & 92.60 & +0.25 {\scriptsize[+0.18, +0.32]} & 74.35 & +0.80 {\scriptsize[+0.72, +0.88]} & 51.87 & +1.23 {\scriptsize[+0.98, +1.45]} \\
++ multi-scale crops & 94.36 & +1.38 {\scriptsize[+1.11, +1.64]} & 93.94 & +1.35 {\scriptsize[+1.12, +1.56]} & 78.95 & +4.60 {\scriptsize[+4.45, +4.73]} & 53.02 & +1.15 {\scriptsize[+0.92, +1.47]} \\
++ full-frame crops & 94.98 & +0.63 {\scriptsize[+0.41, +0.85]} & 94.80 & +0.86 {\scriptsize[+0.69, +1.04]} & 80.60 & +1.66 {\scriptsize[+1.58, +1.73]} & 53.17 & +0.15 {\scriptsize[+0.06, +0.24]} \\
++ diverse bank + CS & 95.19 & +0.20 {\scriptsize[+0.01, +0.40]} & 95.15 & +0.34 {\scriptsize[+0.19, +0.49]} & 81.75 & +1.15 {\scriptsize[+1.03, +1.26]} & 53.50 & +0.33 {\scriptsize[+0.14, +0.53]} \\
++ local [CLS] & 95.44 & +0.26 {\scriptsize[+0.10, +0.40]} & 95.16 & +0.01 {\scriptsize[$-$0.12, +0.13]} & 82.36 & +0.61 {\scriptsize[+0.49, +0.72]} & 53.78 & +0.28 {\scriptsize[$-$0.02, +0.57]} \\
++ [CLS] ensemble & 96.10 & +0.65 {\scriptsize[+0.41, +0.94]} & 96.00 & +0.85 {\scriptsize[+0.62, +1.08]} & 84.67 & +2.31 {\scriptsize[+2.17, +2.43]} & 55.81 & +2.02 {\scriptsize[+1.65, +2.41]} \\
++ [CLS] head & 96.10 & +0.00 {\scriptsize[+0.00, +0.00]} & 96.00 & +0.00 {\scriptsize[+0.00, +0.00]} & 84.70 & +0.03 {\scriptsize[+0.01, +0.04]} & 55.87 & +0.06 {\scriptsize[$-$0.05, +0.15]} \\
++ cross-image & 96.13 & +0.04 {\scriptsize[+0.01, +0.07]} & 96.02 & +0.02 {\scriptsize[$-$0.01, +0.05]} & 84.82 & +0.12 {\scriptsize[+0.10, +0.14]} & 56.43 & +0.57 {\scriptsize[+0.35, +0.82]} \\
+\textbf{+ evidence scaling = Ours} & 96.32 & +0.19 {\scriptsize[+0.12, +0.28]} & 96.31 & +0.29 {\scriptsize[+0.17, +0.41]} & 85.68 & +0.86 {\scriptsize[+0.81, +0.93]} & 57.08 & +0.64 {\scriptsize[+0.39, +0.91]} \\
+\bottomrule
+\end{tabular}}
+\end{table*}

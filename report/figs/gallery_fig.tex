@@ -1,0 +1,11 @@
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/gallery.pdf}
+\caption{Where PIAA fails and our pipeline succeeds, with activation maps, on test images of COCO (a--c, e, f) and NUS-WIDE (d). The examples were chosen from the top candidates of a fixed rule (largest per-image recall gain of ours over PIAA in each category). Each column shows one image, the map class given above it, and the predictions below: each method lists its $k$ highest-scoring classes for an image with $k$ true labels (green: correct, red: wrong).
+\emph{CLIP [CLS] attention}: last-layer attention of CLIP ViT-B/16's [CLS] token over the patches.
+\emph{PIAA}: patch scores of the map class from one $224$\,px view of the centre square; hatched areas are never seen.
+\emph{Ours}: per location, the maximum over the 60 multi-scale crops that cover it (centre and full frame), with the diverse, context-subtracted patch bank.
+Each map is normalised to its own range, so it shows \emph{where} each method looks; cyan boxes: ground truth.
+(a) A secondary object next to a dominant one. (b) A small object. (c) An object at the image border, outside the centre square that PIAA sees. (d) Scene concepts. (e) Several objects. (f) A failure of our pipeline; its map shows a wrongly predicted class.}
+\label{fig:gallery}
+\end{figure*}

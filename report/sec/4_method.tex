@@ -1,0 +1,57 @@
+\section{Method}
+\label{sec:method}
+
+Our pipeline (Fig.~\ref{fig:pipeline}) keeps PIAA's structure: a patch branch with a label-free GDA classifier, fused with a [CLS] branch by Eq.~\eqref{eq:paa}. Every component below is training-free. Each one has an ``off'' setting, and whether it is used is decided on training labels (Sec.~\ref{sec:protocol}). Throughout, ``PVCL'' denotes PIAA's bank-and-classifier procedure (steps 1--2 in Sec.~\ref{sec:piaa}), and ``[CLS] score'' denotes the global image--text cosine $q$.
+
+\subsection{Text side}
+The text side offers three choices:
+\begin{itemize}
+\item the single prompt ``a photo of a \{\}'' or an average over scene templates;
+\item class descriptions following CuPL~\cite{cupl}: three short visual descriptions per class, written once by an LLM, whose mean embedding is used alone (\emph{desc}) or averaged with the single prompt (\emph{mix});
+\item the Stage-II temperature, from $\{T_\text{authors}, 100, 0.1\}$.
+\end{itemize}
+The text sets may differ between the patch branch and the [CLS] branch.
+
+\subsection{Patch branch: where to look}
+\textbf{Multi-scale grid crops.} At $224$\,px, a small object covers one or two of the $14{\times}14$ patches, and its patch response is weak (Fig.~\ref{fig:gallery}b, third row).
+\begin{itemize}
+\item We resize and centre-crop the image to $672$\,px and cut it into $1{\times}1$, $2{\times}2$, $3{\times}3$ and $4{\times}4$ grids, giving 30 crops, each resized to $224$\,px.
+\item Each crop goes through SC-CLIP and the \emph{same} PVCL classifier, giving a crop-level $p_c^{(v)}$.
+\item The crops are aggregated either as the mean over scales of the per-scale maximum, or as the maximum over all crops.
+\end{itemize}
+
+\textbf{Full-frame crops.} Like PIAA, the crops above come from the centre square of the image, so whatever lies near the borders of a non-square image is never seen. This affects 9.3\% of the positive labels on COCO (Fig.~\ref{fig:gallery}c). We therefore also resize the \emph{whole} frame to $672{\times}672$ (aspect ratio not preserved), apply the same 30-crop grid, and combine the two branches by maximum or mean.
+
+\textbf{Diverse patch bank with context subtraction.} PIAA's Stage I keeps the globally most confident patches, so a few very typical images can fill a class's bank with near-duplicate patches. Our bank (FMB) keeps, for each training image $n$ and class $c$, only the lowest-entropy patch whose text prediction is $c$.
+\begin{itemize}
+\item Class $c$ keeps $K_c=\mathrm{clip}(n_c,16,8192)$ such patches, where $n_c$ is the number of training images whose B0 prediction is $c$.
+\item A plain-mean GDA with B0's shrinkage is fitted on the bank, without Stage II.
+\item Its logits are rescaled so that their spread across classes matches B0's on a fixed sample of training patches.
+\end{itemize}
+Before banking and at test time, patches are also replaced by $\hat x_i=\mathrm{norm}(x_i-\beta\,\bar x)$, where $\bar x$ is the image's mean patch and $\beta\in\{0,0.5\}$. This context subtraction removes what all patches of an image share.
+
+\subsection{[CLS] branch: what the whole image says}
+\textbf{Local [CLS].} Once the crops are encoded, the B/16 [CLS] cosine of every crop is free, since it comes from SC-CLIP's own trunk. The [CLS] score becomes $(q^\text{global}+\max_v q^{(v)})/2$, or the same with the mean over crops.
+
+\textbf{[CLS] ensemble.} The B/16 [CLS] score is averaged with the global image--text cosines of CLIP-L/14~\cite{clip}, EVA02-CLIP-L/14~\cite{evaclip} and SigLIP2-SO400M~\cite{siglip2}, optionally with a local SigLIP2 view. The weights come from a small grid.
+
+\textbf{Self-trained [CLS] head.}
+\begin{itemize}
+\item For each class, we take the $\max(\lfloor n_c/2\rceil,16)$ training images with the highest B0 score.
+\item On these images we fit a GDA classifier on $[z;\bar x]$, the [CLS] embedding concatenated with the mean patch.
+\item Its scores $s'$ are rescaled to the spread of the cosine, and the global part becomes $0.75\,q^\text{global}+0.25\,s'$.
+\end{itemize}
+On train, $s'$ is two-fold cross-fitted so that selection is not optimistic.
+
+\subsection{Using the other images}
+PIAA already reads the unlabeled training pool to build its bank. After the fusion we use the same pool again, with SigLIP2 image embeddings $e$, in two steps.
+\begin{itemize}
+\item \textbf{$k$-NN score propagation:} $S'(x)=(1-a)\,S(x)+a\sum_{j\in\mathcal N_k(x)}w_j\,S(x_j)$, with uniform or softmax-of-similarity weights $w$. On train, an image is never its own neighbour.
+\item \textbf{Global prototypes:} for each class, $\mu_c$ is the mean embedding of the 256 training images that score highest for $c$, and $S''=(1-\lambda)S'+\lambda\,\mathrm{softmax}(T_v\cos(e,\mu_c))$.
+\end{itemize}
+No labels are involved, and no test image is ever a neighbour of another.
+
+\subsection{Evidence scaling}
+The patch branch is softmax-normalised across classes, so an image with no confident patch gets the same total mass as an image full of objects. We therefore multiply the final score by the total patch evidence:
+\[ S^\star_c = S_c\cdot\Big(\textstyle\sum_{c'} p_{c'}\Big)^{\gamma}. \]
+The factor is applied at the end or before the cross-image step, and $\gamma$ is chosen on train. Because the factor is constant within an image, it leaves the per-image ranking unchanged. It only reorders images within each class, which is exactly what mAP measures.

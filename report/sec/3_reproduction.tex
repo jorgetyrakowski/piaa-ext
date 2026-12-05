@@ -1,0 +1,11 @@
+\section{Reproducing PIAA}
+\label{sec:repro}
+Running the official code gives 92.49 / 92.16 / 73.16 / 50.62 mAP on VOC2007 / VOC2012 / COCO / NUS-WIDE, against 92.5 / 92.2 / 73.2 / 50.6 in the paper. Reading the code more closely revealed three issues that shaped our protocol.
+
+\textbf{Hidden temperatures.} The paper states only $K$ and the fusion weight 0.9. The code, however, also sets the temperatures $T_p$ and $T_c$ of Eq.~\eqref{eq:paa} and a Stage-II temperature separately for each dataset; for example, $T_c{=}10$ on NUS-WIDE and $80$ elsewhere. There is no validation split, so these values were presumably chosen on the test set. Their effect is large: with the VOC values, PIAA loses 5.8 mAP on NUS-WIDE. We therefore choose \emph{all} such values on training labels.
+
+\textbf{An inactive stage.} At the authors' temperatures the Stage-II filter keeps 100\% of the bank on VOC and 98.8\% on NUS-WIDE, so ``purification'' does nothing there. In practice the Stage-II temperature only rescales the classifier's logits.
+
+\textbf{A batch bug in SC-CLIP.} SC-CLIP repairs anomalous tokens. Its implementation, however, detects them in the \emph{first} image of a batch and applies that repair to every image. Features therefore change with the batch composition: at batch size 128, 62.6\% of patches have cosine below 0.99 to their single-image value. Processing images independently fixes this and adds +0.24 mAP on VOC2007 (95\% CI [0.03, 0.44]).
+
+\textbf{Baseline.} All results below start from \textbf{B0}: PIAA with the batch fix, the authors' prompt and Stage-II temperature, and $T_p, T_c$ chosen on training labels. On our feature cache B0 reaches 92.73 / 92.35 / 73.54 / 50.65.

@@ -1,0 +1,27 @@
+\section{Background and related work}
+\label{sec:background}
+
+\subsection{Zero-shot recognition with CLIP}
+CLIP~\cite{clip} has an image encoder and a text encoder trained so that matching image--caption pairs have similar embeddings. For a class $c$, a prompt such as ``a photo of a \{c\}'' is embedded into a text vector $t_c$. The score of class $c$ for an image with global embedding $z$ is the cosine $q_c=\cos(z,t_c)$. Averaging several prompts, or using short class descriptions written by a language model (CuPL~\cite{cupl}), improves these scores at no cost. So do larger encoders such as EVA-CLIP~\cite{evaclip} and SigLIP~2~\cite{siglip2}. The global embedding nevertheless remains the weak point for multi-label images.
+
+\subsection{Patch features and training-free multi-label recognition}
+A Vision Transformer splits a $224$\,px image into $14{\times}14$ patches, and its last layer produces one feature per patch. In standard CLIP, however, these patch features are poorly aligned with text. Training-free segmentation methods repair this. We use SC-CLIP~\cite{scclip}, which corrects anomalous tokens and aggregates features from several layers, giving patch features $x_i$ that can be compared with the class text vectors.
+
+Earlier local methods take different routes. TagCLIP~\cite{lin2024tagclip} classifies patches and refines them with attention. CDUL~\cite{cdul} scores image crops to create pseudo-labels for training. LoCo~\cite{loco} aligns patch scores across 14 crops and lets each class compete only with incompatible classes.
+
+\subsection{PIAA in three steps}
+\label{sec:piaa}
+PIAA~\cite{piaa} builds on SC-CLIP patch features in three steps (Fig.~\ref{fig:piaa}).
+\begin{enumerate}
+\item \textbf{Collect a patch bank without labels.} PIAA runs over all \emph{unlabeled} training images and compares every patch with the class text vectors. For each class it keeps the $K{=}512$ patches whose text prediction is most confident (lowest entropy). It then removes patches that its own classifier finds atypical (``Stage II'').
+\item \textbf{Fit a visual classifier.} On this bank, PIAA fits a closed-form Gaussian discriminant analysis (GDA) classifier $(W,b)$: one mean per class and a shared covariance. Because it is learned from \emph{image} patches rather than text, it closes part of the gap between the two modalities.
+\item \textbf{Score and fuse.} For a test image, every patch is classified. The class score is the strongest patch, $p_c=\max_i \mathrm{softmax}(W^\top x_i+b)_c$, and it is fused with CLIP's global score:
+\begin{equation}
+S_c = 0.9\,\mathrm{softmax}(T_p\,p)_c + 0.1\,\mathrm{softmax}(T_c\,q)_c .
+\label{eq:paa}
+\end{equation}
+\end{enumerate}
+Fig.~\ref{fig:gallery} (third row) shows such patch maps. PIAA's patch scores are already far more spatial than CLIP's [CLS] attention (second row), but they come from a single view of the centre square and often spread over large regions.
+
+\subsection{Using unlabeled images at test time}
+ZLaP~\cite{zlap} propagates zero-shot predictions over a nearest-neighbour graph of unlabeled images. We use a simple inductive variant (Sec.~\ref{sec:method}).

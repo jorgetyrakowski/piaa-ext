@@ -1,16 +1,13 @@
-"""mAP exactly as PIAA/evaluate.py (torchmetrics MultilabelAveragePrecision, macro over classes)."""
+"""mAP as in PIAA's evaluate.py (torchmetrics MultilabelAveragePrecision, macro over classes)."""
 import torch
 from torchmetrics.classification import MultilabelAveragePrecision
 
 
 def ap_per_class(scores, y):
-    scores = torch.as_tensor(scores).float()
-    y = torch.as_tensor(y).int()
+    """[C] AP in %, NaN for classes without positives."""
     m = MultilabelAveragePrecision(num_labels=scores.shape[1], average=None)
-    ap = m(scores, y) * 100
-    return ap  # NaN for classes without positives (torchmetrics warns)
+    return m(torch.as_tensor(scores).float(), torch.as_tensor(y).int()) * 100
 
 
 def mAP(scores, y):
-    ap = ap_per_class(scores, y)
-    return float(ap.nanmean()), ap.tolist()
+    return float(ap_per_class(scores, y).nanmean())

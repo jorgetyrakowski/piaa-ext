@@ -1,0 +1,6 @@
+\section{Limitations and conclusion}
+\label{sec:conclusion}
+\textbf{Limitations.}
+The pipeline is training-free but not cheap: it runs the dense encoder on 60 crops and adds three [CLS] encoders, about 60$\times$ slower than PIAA (19 vs.\ 1100 images/s for the dense pass). Choices are selected per dataset on training labels. This is a cleaner protocol than PIAA's unreported test-set temperatures, but it still assumes a labeled split for model selection. Several components are known in other contexts: grid crops~\cite{cdul,loco}, prompt descriptions~\cite{cupl} and label propagation~\cite{zlap}. Our contribution is to combine them with PVCL and to measure each part under one protocol. Finally, the ladder depends on the order of the components, which is why the single-component and leave-one-out views are also given.
+
+\textbf{Conclusion.} Patch-level inference with a label-free GDA classifier is a strong basis for training-free multi-label recognition. Its weak points are \emph{where} it looks and \emph{which} patches it learns from, not the aggregation. Looking at more scales and at the full frame, learning from a diverse bank, and scoring the whole image with stronger encoders raise PIAA by 3.6 to 12.1 mAP without any training.

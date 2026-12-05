@@ -1,0 +1,85 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Setup and protocol}
+\label{sec:protocol}
+\textbf{Datasets and metric.} We evaluate on the four benchmarks of PIAA~\cite{piaa}: PASCAL VOC 2007 and 2012 (20 object classes), MS-COCO (80 object classes) and NUS-WIDE (81 concepts, many of them scenes such as \emph{sky} or \emph{sunset}). We report the mean average precision (mAP) over classes on the test split of each.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Dataset & Classes & Train (unlabeled pool) & Test \\
+\midrule
+VOC07 & 20 & 5{,}011 trainval & 4{,}952 test \\
+VOC12 & 20 & 5{,}717 train & 5{,}823 val \\
+COCO & 80 & 82{,}081 train2014 & 40{,}137 val2014 \\
+NUS-WIDE & 81 & 150{,}000 & 60{,}260 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Protocol.} Like PIAA, every method reads the training images without labels: to build the patch bank, the [CLS] head and the cross-image neighbours. PIAA's code fixes four temperatures per dataset with no validation split; we instead select \emph{every} choice on \emph{training} labels, and the test split is evaluated once. This covers temperatures, text sets, crop aggregation, bank, [CLS] weights, cross-image steps and $\gamma$. The choices are found by coordinate ascent over the unlocked groups (two sweeps), re-selecting the fusion temperatures at every move; the cross-image steps and evidence scaling are then chosen on top. Differences come with 95\% confidence intervals from a paired bootstrap over test images (1000 resamples for VOC, 200 for COCO and NUS). All rows of Tabs.~\ref{tab:main}--\ref{tab:components} come from one feature cache and one evaluation script.
+
+\textbf{Implementation.} We use SC-CLIP ViT-B/16 with our batch fix for the patches and the B/16 [CLS]. Grid crops are $224$\,px views of a $672$\,px image, taken from the centre square or the squashed full frame. The [CLS] ensemble uses the open\_clip checkpoints of CLIP-L/14, EVA02-L/14 and SigLIP2-SO400M/14. As in PIAA's code, GDA patch probabilities are the softmax of the logits divided by 500. Everything runs on one 24\,GB GPU.
+
+\input{tables/main}
+\input{tables/ladder}
+\input{tables/components}
+\input{tables/size}
+\input{figs/ladder_fig}
+
+\subsection{Main results}
+Tab.~\ref{tab:main} compares our pipeline with published training-free methods. It improves the batch-fixed PIAA baseline by +3.59 / +3.96 / +12.14 / +6.43 mAP on VOC07 / VOC12 / COCO / NUS-WIDE, and every confidence interval excludes zero by a wide margin.
+Against the paper's 92.5 / 92.2 / 73.2 / 50.6, we reach 96.32 / 96.31 / 85.68 / 57.08. The rebuttal's PIAA with EVA02-L/14 reaches 93.6 / 93.7 / 80.1 / 49.8. Our pipeline also uses EVA02-L/14, but only in the [CLS] ensemble, and stays ahead by more than 2.5 mAP on every dataset. LoCo, the strongest other training-free method, also uses crops; we exceed it by +3.3 on VOC07, +9.1 on COCO and +11.8 on NUS.
+
+\subsection{From the baseline to the final pipeline}
+Tab.~\ref{tab:ladder} and Fig.~\ref{fig:ladder} add the components in the order of Sec.~\ref{sec:method}. Each row re-selects all choices made so far on train. \emph{Where to look} matters most on COCO, with its many small objects in cluttered scenes: multi-scale crops add +4.60 and full-frame crops another +1.66. The diverse bank helps on every dataset (+0.20 to +1.15), even on top of 60 views. On NUS-WIDE, whose labels are largely scenes and concepts that no single patch shows, the [CLS] side is the main lever: the text step adds +1.23, the [CLS] ensemble +2.02, and cross-image refinement +0.57. Evidence scaling is a consistent final gain of +0.19 to +0.86; it is the only step that reorders images within a class without changing any per-image ranking.
+The self-trained [CLS] head and the local [CLS] add almost nothing at this point. Their information is already supplied by the [CLS] ensemble; when they are added alone, they do help (Tab.~\ref{tab:components}).
+
+\subsection{Each component in isolation}
+A ladder depends on its order. Tab.~\ref{tab:components} therefore gives two order-free views: each component added alone to B0, and each component removed from the final pipeline.
+\begin{itemize}
+\item \textbf{Every component helps alone} on every dataset. The only exception is the [CLS] head on VOC07, whose gain is not significant.
+\item \textbf{Indispensable in the final pipeline:} multi-scale crops ($-$0.47 to $-$4.26 when removed), the [CLS] ensemble ($-$0.40 to $-$1.71), the diverse bank ($-$0.26 to $-$1.00) and evidence scaling ($-$0.19 to $-$0.86).
+\item \textbf{Dataset-specific:} full-frame crops matter on VOC and COCO but not on NUS-WIDE. Cross-image refinement matters mostly on NUS-WIDE ($-$0.63).
+\item \textbf{Redundant once the ensemble is in:} on VOC the ensemble selects SigLIP2 alone for the [CLS] score. Components that act on the B/16 [CLS] (text on the [CLS] side, local [CLS], [CLS] head) then have no effect in the final pipeline, although they help when added alone.
+\end{itemize}
+
+\subsection{Where the baseline fails}
+Fig.~\ref{fig:gallery} shows test images where our pipeline corrects PIAA, with the activation maps of each method.
+\begin{itemize}
+\item \textbf{A secondary object} (a). The mouse lies next to a large camera. PIAA already places some evidence on it, but the score from its single view is weak, so it ranks \emph{remote} and \emph{hair drier} first. With our crops and patch bank, \emph{mouse} and \emph{keyboard} rank first.
+\item \textbf{A small object} (b). The frisbee in the dog's mouth covers a few patches of a $224$\,px view, and PIAA predicts \emph{elephant} and \emph{horse}. In our crops the frisbee covers many patches, and the map concentrates on it.
+\item \textbf{An object at the border} (c). The dog on the doorstep lies outside the centre square that PIAA sees (hatched). PIAA's evidence for \emph{dog} lands on the door, and it predicts \emph{toilet} and \emph{vase}. The full-frame crops see the dog and localise it.
+\item \textbf{Scene concepts} (d). In a misty forest PIAA predicts \emph{road} and \emph{street}. Our pipeline predicts \emph{tree} and \emph{plants}, and its map highlights the ivy on the trunk at the right border.
+\item \textbf{Several objects} (e). PIAA finds the bowl, but the kitchen context pulls it towards \emph{toaster}, \emph{microwave} and \emph{refrigerator}. Our pipeline names the four true labels, with evidence on the fruit.
+\item \textbf{Failure} (f). More views also give more chances to pick up misleading evidence. The frog-shaped umbrella makes our pipeline predict \emph{bird} and \emph{boat} instead of \emph{backpack} and \emph{person}. PIAA's own map for \emph{bird} also points at the umbrella.
+\end{itemize}
+Across all examples, CLIP's [CLS] attention (second row) concentrates on a few background tokens rather than on the objects, which is the limitation that motivates patch-level inference~\cite{piaa}.
+
+\subsection{Analysis}
+\textbf{Small objects and the centre-crop blind spot.} Tab.~\ref{tab:size} splits COCO positives by size.
+\begin{itemize}
+\item AP on \emph{small} objects rises from 21.3 to 36.3, and on \emph{medium} objects from 55.8 to 75.8.
+\item 9.3\% of COCO positives have every instance outside the centre square. Centre crops cannot see them: AP on these positives moves only from 14.8 to 16.2 with multi-scale crops. Full-frame crops raise it to 28.3, and the final pipeline to 34.7 (24.4 without full-frame crops).
+\end{itemize}
+
+\textbf{Per-class gains.} Our pipeline improves 20/20 classes on VOC07 and VOC12, 79/80 on COCO and 76/81 on NUS-WIDE.
+\begin{itemize}
+\item The largest gains are on small, frequently co-occurring objects, for example COCO \emph{mouse} 41.1$\to$83.5, \emph{handbag} 37.4$\to$66.2, \emph{book} 44.8$\to$72.3; VOC07 \emph{bottle} 73.7$\to$88.4.
+\item On NUS-WIDE they are on scene concepts: \emph{water} 43.6$\to$75.5, \emph{earthquake} 26.3$\to$53.4.
+\item The few losses are small, for example NUS \emph{surf} 78.4$\to$72.8 and \emph{sign} 50.9$\to$47.6.
+\end{itemize}
+
+\textbf{Cost.} The gains are not free. B0 runs SC-CLIP once per image, at about 1100 images/s on an RTX 4090. Our patch branch runs it on 60 crops plus 12--15 GDA heads, at 19 images/s end to end; the [CLS] ensemble adds three larger encoders. At equal compute, a single high-resolution pass does \emph{not} help: at $672$\,px, PIAA drops to 91.51 on VOC07 and 71.12 on COCO, while crops give 94.21 and 76.92. The gain therefore comes from where the model looks, not just from more pixels.
+
+\textbf{What did not help.} These were measured on the single-scale baseline and are not part of the pipeline:
+\begin{itemize}
+\item label-free alternatives to PAA's fusion (adaptive temperatures, per-class or per-image weights, soft pooling, GMM calibration). Even a \emph{supervised} per-class fusion trained on train labels gains only +0.5 to +1.4;
+\item co-occurrence re-scoring;
+\item EM or self-training of PVCL;
+\item DINOv2 or ProxyCLIP features;
+\item per-class prior correction;
+\item a 16$\times$ larger unlabeled pool.
+\end{itemize}
+Contrastive Stage-I selection was mixed.

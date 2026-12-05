@@ -1,0 +1,43 @@
+\definecolor{piaaF}{HTML}{E4ECF7}\definecolor{piaaD}{HTML}{4F74AD}
+\definecolor{oursF}{HTML}{FDEBD8}\definecolor{oursD}{HTML}{D97B29}\definecolor{oursT}{HTML}{A65A17}
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=2.4mm]},
+  box/.style={rounded corners=3pt, align=center, text width=30mm, minimum height=14mm, inner sep=3pt, line width=0.9pt},
+  piaa/.style={box, fill=piaaF, draw=piaaD},
+  ours/.style={box, fill=oursF, draw=oursD},
+  arr/.style={->, line width=0.9pt, black!70},
+  sig/.style={font=\normalsize, fill=white, inner sep=1.5pt}]
+  \node[piaa, text width=17mm] (img) at (0,0) {\textbf{Input}\\\textbf{image}};
+  % patch branch
+  \node[ours] (crops) at (3.2, 1.8) {{\color{oursT}\textbf{Where to look}}\\ 30 grid crops ($1{\times}1$..$4{\times}4$)\\ of the centre square\\ \emph{and} of the full frame};
+  \node[piaa] (sc) at (6.7, 1.8) {\textbf{SC-CLIP B/16}\\ dense patch features\\ (batch bug fixed)};
+  \node[ours] (bank) at (10.2, 1.8) {{\color{oursT}\textbf{Which patches}}\\ GDA from a diverse bank:\\ 1 patch / image / class,\\ context subtracted};
+  \node[piaa] (agg) at (13.7, 1.8) {\textbf{Max over patches}\\ per crop, then over\\ scales and crop sets};
+  % cls branch
+  \node[ours] (clsin) at (3.2,-1.8) {{\color{oursT}\textbf{Whole image}}\\ B/16 [CLS] of every crop\\ + CLIP-L/14, EVA02-L,\\ SigLIP2 [CLS]};
+  \node[ours] (txt) at (6.7,-1.8) {{\color{oursT}\textbf{Text}}\\ prompt set or\\ LLM class descriptions};
+  \node[ours] (ens) at (10.2,-1.8) {{\color{oursT}\textbf{[CLS] score}}\\ (global + local)/2,\\ self-trained head,\\ weighted ensemble};
+  % fusion and after
+  \node[piaa, text width=30mm, minimum height=17mm] (fuse) at (17.6,0) {\textbf{PAA fusion}\\ $0.9\,\mathrm{sm}(T_p\,p)+0.1\,\mathrm{sm}(T_c\,q)$};
+  \node[ours, text width=30mm] (xim) at (17.6,-2.7) {{\color{oursT}\textbf{Other images}}\\ $k$-NN propagation,\\ global prototypes};
+  \node[ours, text width=30mm] (es) at (17.6,2.7) {{\color{oursT}\textbf{Evidence scaling}}\\[1pt] $S\cdot\big(\sum_c p_c\big)^{\gamma}$};
+  \draw[arr] (img.east) -- (1.2,0) |- (crops.west);
+  \draw[arr] (img.east) -- (1.2,0) |- (clsin.west);
+  \draw[arr] (crops) -- (sc); \draw[arr] (sc) -- (bank); \draw[arr] (bank) -- (agg);
+  \draw[arr] (clsin) -- (txt); \draw[arr] (txt) -- (ens);
+  % p: from the max box down into the fusion, label to the right of the vertical segment
+  \draw[arr] (agg.east) -- (15.6,1.8) -- node[sig, pos=0.45, right=2pt] {$p$} (15.6,0.4) -- ([yshift=4mm]fuse.west);
+  \draw[arr] (ens.east) -- (15.6,-1.8) -- node[sig, pos=0.55, right=2pt] {$q$} (15.6,-0.4) -- ([yshift=-4mm]fuse.west);
+  \draw[arr] (fuse.south) -- (xim.north);
+  \draw[arr] (xim.east) -- ++(0.45,0) |- (es.east);
+  % total patch evidence: dashed, from the top of the max box to evidence scaling
+  \draw[arr, dashed, oursD] (agg.north) |- node[sig, pos=0.75, above=1pt] {$\sum_c p_c$} (es.west);
+  \node[piaa, text width=12mm, minimum height=5mm] (lg1) at (1.0,3.1) {PIAA};
+  \node[ours, text width=27mm, minimum height=5mm, right=2mm of lg1] {\color{oursT}\textbf{ours (training-free)}};
+\end{tikzpicture}}
+\caption{Our pipeline. Blue: PIAA~\cite{piaa} (Fig.~\ref{fig:piaa}). Orange: our training-free components; each has an ``off'' setting chosen on training labels. The patch branch (top) gives the patch score $p$ and the total patch evidence $\sum_c p_c$; the [CLS] branch (bottom) gives the whole-image score $q$. The unlabeled training images are used to fit the patch bank and the [CLS] head and as neighbours for the cross-image step, never their labels.}
+\label{fig:pipeline}
+\end{figure*}

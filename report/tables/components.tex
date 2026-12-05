@@ -1,0 +1,21 @@
+\begin{table*}[t]\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Each component in isolation. \emph{Alone}: added to B0 alone (its choices and the temperatures re-selected on train). \emph{Leave-one-out}: removed from the final pipeline, everything else re-selected on train. Test mAP differences; grey: 95\% CI contains 0.}
+\label{tab:components}
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{Alone on B0} & \multicolumn{4}{c}{Leave-one-out from Ours} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Component & VOC07 & VOC12 & COCO & NUS & VOC07 & VOC12 & COCO & NUS \\
+\midrule
+Prompt set, LLM descriptions, Stage-II $T$ & +0.24 & +0.25 & +0.80 & +1.23 & {\color{black!40}+0.00} & {\color{black!40}+0.00} & $-$0.24 & $-$0.35 \\
+Multi-scale grid crops (30 views) & +1.36 & +1.50 & +4.90 & +1.27 & $-$0.84 & $-$1.00 & $-$4.26 & $-$0.47 \\
+Full-frame crops & +0.56 & +0.77 & +1.15 & +0.30 & $-$0.50 & $-$0.64 & $-$1.68 & {\color{black!40}$-$0.03} \\
+Diverse patch bank (FMB) + context subtraction & +0.52 & +0.56 & +0.90 & +0.71 & $-$0.31 & $-$0.26 & $-$1.00 & $-$0.42 \\
+Local [CLS] over crops & +0.56 & +0.37 & +1.54 & +1.43 & {\color{black!40}+0.00} & {\color{black!40}+0.00} & {\color{black!40}$-$0.03} & {\color{black!40}$-$0.04} \\
+{[CLS]} ensemble (L/14, EVA02-L, SigLIP2) & +1.75 & +1.75 & +5.35 & +3.34 & $-$0.40 & $-$0.58 & $-$1.71 & $-$1.31 \\
+Self-trained [CLS] head & {\color{black!40}+0.04} & +0.12 & +0.54 & +1.05 & {\color{black!40}+0.00} & {\color{black!40}+0.00} & {\color{black!40}$-$0.01} & {\color{black!40}$-$0.08} \\
+Cross-image refinement (k-NN, prototypes) & +0.65 & +0.72 & +2.11 & +2.59 & $-$0.06 & {\color{black!40}$-$0.05} & $-$0.14 & $-$0.63 \\
+Evidence scaling & +0.14 & +0.20 & +0.53 & +0.21 & $-$0.19 & $-$0.29 & $-$0.86 & $-$0.64 \\
+\bottomrule
+\end{tabular}
+\end{table*}

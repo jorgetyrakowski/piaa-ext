@@ -1,0 +1,19 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Comparison with training-free multi-label recognition methods (mAP, \%). Ours: every choice is made on train labels; $\Delta$ is against our batch-fixed PIAA baseline (B0) with a 95\% paired-bootstrap CI.}
+\label{tab:main}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\toprule
+Method & VOC07 & VOC12 & COCO & NUS \\
+\midrule
+TagCLIP~\cite{lin2024tagclip} (448\,px, from~\cite{loco}) & 92.5 & -- & 72.3 & 41.7 \\
+LoCo~\cite{loco} & 93.0 & -- & 76.6 & 45.3 \\
+PIAA~\cite{piaa} & 92.5 & 92.2 & 73.2 & 50.6 \\
+PIAA + EVA02-L/14 (rebuttal) & 93.6 & 93.7 & 80.1 & 49.8 \\
+\midrule
+PIAA, batch-fixed (B0) & 92.73 & 92.35 & 73.54 & 50.65 \\
+\textbf{Ours} & \textbf{96.32} & \textbf{96.31} & \textbf{85.68} & \textbf{57.08} \\
+\quad $\Delta$ vs.\ B0 & +3.59 & +3.96 & +12.14 & +6.43 \\
+\quad 95\% CI & {\scriptsize[+3.18, +4.00]} & {\scriptsize[+3.62, +4.32]} & {\scriptsize[+11.93, +12.32]} & {\scriptsize[+5.87, +6.82]} \\
+\bottomrule
+\end{tabular}}
+\end{table}

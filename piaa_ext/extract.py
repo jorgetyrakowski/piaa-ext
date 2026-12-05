@@ -1,15 +1,14 @@
-"""One pass over a split -> cached, L2-normalised fp16 features (np.memmap .npy files).
+"""Feature caches (one pass per split, L2-normalised fp16 .npy files in $PIAA_CACHE).
 
-  cache/cls/<split>.npy                    [N, 512]       vanilla CLIP ViT-B/16 image embedding ([CLS] branch)
-  cache/<backbone>[_nofix]/<split>.npy     [N, 196, 512]  patch embeddings of the segmentation-style backbone
-  cache/valid/<split>.npy                  [N] bool       image could be read
-  cache/text/<dataset>.pt                  [C, 512]       'a photo of a {}' text embeddings
-
-Usage:
-  python -m piaa_ext.extract --splits voc07_train voc07_test --backbone scclip
+  scclip/<split>.npy          [N, 196, 512]  SC-CLIP ViT-B/16 patch features of the single 224 px view (batch fix)
+  cls/<split>.npy             [N, 512]       CLIP ViT-B/16 image embedding ([CLS] branch of PIAA)
+  valid/<split>.npy           [N] bool       image could be read
+  cls_L14|cls_EVAL14|cls_SIGLIP2/<split>.npy  global embeddings of CLIP-L/14, EVA02-L/14, SigLIP2-SO400M
+  cls_SIGLIP2loc/<split>.npy  [N, 5, D]      SigLIP2 global view + 2x2 grid of a 2R centre crop
+  text/<ds>_<tag>.pt                         "a photo of a {}" text embeddings of each encoder
 """
-import argparse
 import json
+import mmap
 import os
 import time
 
@@ -20,75 +19,14 @@ from torch.utils.data import DataLoader
 from torchvision import transforms
 from tqdm import tqdm
 
-from .backbones import clip as vclip
-from .backbones import itaclip, sclip, scclip
-from .datasets import ROOT, SPLITS, ImageList
-
-CACHE = os.environ.get("PIAA_CACHE", os.path.join(ROOT, "cache"))
-PROMPTS = ["a photo of a {}"]
-
-PREPROCESS = transforms.Compose([
-    transforms.Resize(224, interpolation=transforms.InterpolationMode.BICUBIC),
-    transforms.CenterCrop(224),
-    transforms.ToTensor(),
-    transforms.Normalize((0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711)),
-])
-
-
-def load_backbone(name, device, batch_fix=True):
-    if name == "scclip":
-        m, _ = scclip.load("ViT-B/16", device=device, jit=False)
-        m.visual.batch_fix = batch_fix
-    elif name == "sclip":
-        m, _ = sclip.load("ViT-B/16", device=device)
-    elif name == "itaclip":
-        m, _ = itaclip.load("ViT-B/16", device=device)
-    elif name == "proxy":
-        from .backbones.proxy import ProxyCLIP
-        return ProxyCLIP(device)
-    elif name in ("evab16", "eval14"):
-        from .backbones.eva_dense import EvaDense
-        return EvaDense({"evab16": "EVA02-B-16", "eval14": "EVA02-L-14"}[name], device)
-    elif name == "dino":  # DINOv2 ViT-B/14 tokens at 196 px (14x14 grid aligned with CLIP B/16 @224); stored [N,196,768]
-        from .backbones.proxy import ProxyCLIP
-        m = ProxyCLIP(device)
-        m.clip = None
-        return m
-    else:
-        raise ValueError(name)
-    return m.eval()
-
-
-@torch.no_grad()
-def patch_features(model, name, x, device):
-    if name == "proxy":
-        return model.encode(x)
-    if name == "dino":
-        return model.vfm_feats(x)
-    if name in ("evab16", "eval14"):
-        return model.encode(x)
-    if name == "scclip":
-        f = model.encode_image(x, return_all=True)
-    elif name == "itaclip":
-        f = model.encode_image(x, return_all=True, attn_self=True, device=device)[:, 1:, :]
-    elif name == "sclip":
-        f = model.encode_image(x, return_all=True, csa=True)[:, 1:, :]
-    return F.normalize(f.float(), dim=-1)
-
-
-@torch.no_grad()
-def text_features(model, classnames, device):
-    feats = []
-    for c in classnames:
-        tok = vclip.tokenize([p.format(c) for p in PROMPTS]).to(device)
-        f = F.normalize(model.encode_text(tok).float(), dim=-1).mean(0)
-        feats.append(F.normalize(f, dim=-1))
-    return torch.stack(feats)
+from .config import CACHE, PREPROCESS
+from .data import ImageList, classes_of
+from .encoders import PRETRAINED, load_clip, load_scclip, patch_features, text_features
+from .text import SINGLE, text_set
 
 
 def _release(arr):
-    """Flush a np.memmap and drop its pages from this process's memory (keeps cgroup RSS + page cache small)."""
-    import mmap
+    """Flush a memmap and drop its pages from this process (keeps memory bounded on big splits)."""
     arr.flush()
     mm = getattr(arr, "_mmap", None)
     if mm is not None and hasattr(mm, "madvise"):
@@ -100,80 +38,100 @@ def _open(path, shape):
     return np.lib.format.open_memmap(path + ".tmp", mode="w+", dtype=np.float16, shape=shape)
 
 
-def extract(splits, backbone, bs=128, workers=12, batch_fix=True, limit=None, with_cls=True, device="cuda:0",
-            out_tag=None):
-    tag = out_tag or (backbone if batch_fix else f"{backbone}_nofix")
-    vmodel = vclip.load("ViT-B/16", device=device)[0].eval() if with_cls else None
-    pmodel = load_backbone(backbone, device, batch_fix) if backbone != "none" else None
-    tmodel = vmodel if vmodel is not None else pmodel
-    for split in splits:
-        ds_name = split.split("_")[0]
-        tpath = os.path.join(CACHE, "text", f"{ds_name}.pt")
-        if not os.path.exists(tpath):
-            os.makedirs(os.path.dirname(tpath), exist_ok=True)
-            torch.save(text_features(tmodel, SPLITS[split][2], device).cpu(), tpath)
-
-        ds = ImageList(split, PREPROCESS)
-        n = len(ds) if limit is None else min(limit, len(ds))
-        if limit is not None:
-            ds.ids = ds.ids[:n]
-        p_out = os.path.join(CACHE, tag, f"{split}.npy") if pmodel is not None else None
-        c_out = os.path.join(CACHE, "cls", f"{split}.npy") if with_cls else None
-        if c_out and os.path.exists(c_out) and limit is None:
-            c_out = None  # already extracted
-        if p_out and os.path.exists(p_out) and limit is None:
-            p_out = None
-        if p_out is None and c_out is None:
-            print(f"[skip] {split}: cached")
+@torch.no_grad()
+def single_scale(ds, bs=128, workers=8, device="cuda"):
+    """SC-CLIP patch features + CLIP B/16 [CLS] of the single 224 px view, for train and test."""
+    text_set(ds, "single")
+    vmodel, pmodel = load_clip("ViT-B/16", device), load_scclip(device)
+    for split in (f"{ds}_train", f"{ds}_test"):
+        p_out, c_out = os.path.join(CACHE, "scclip", f"{split}.npy"), os.path.join(CACHE, "cls", f"{split}.npy")
+        if os.path.exists(p_out) and os.path.exists(c_out):
+            print(f"[skip] {split}")
             continue
-        PSHAPE = {"dino": (196, 768), "eval14": (256, 768)}
-        P = _open(p_out, (n,) + PSHAPE.get(backbone, (196, 512))) if p_out else None
-        Cm = _open(c_out, (n, 512)) if c_out else None
+        dset = ImageList(split, PREPROCESS)
+        n = len(dset)
+        P, Cm = _open(p_out, (n, 196, 512)), _open(c_out, (n, 512))
         valid = np.zeros(n, dtype=bool)
-        dl = DataLoader(ds, batch_size=bs, shuffle=False, num_workers=workers, pin_memory=True)
-        t0, i, nb = time.time(), 0, 0
-        for x, ok in tqdm(dl, desc=f"{tag}:{split}"):
+        t0, i = time.time(), 0
+        for nb, (x, ok) in enumerate(tqdm(DataLoader(dset, batch_size=bs, shuffle=False, num_workers=workers, pin_memory=True), desc=split)):
             x = x.to(device, non_blocking=True)
             b = x.shape[0]
-            if P is not None:
-                P[i:i + b] = patch_features(pmodel, backbone, x, device).cpu().numpy().astype(np.float16)
-            if Cm is not None:
-                with torch.no_grad():
-                    Cm[i:i + b] = F.normalize(vmodel.encode_image(x).float(), dim=-1).cpu().numpy()
+            P[i:i + b] = patch_features(pmodel, x).cpu().numpy().astype(np.float16)
+            Cm[i:i + b] = F.normalize(vmodel.encode_image(x).float(), dim=-1).cpu().numpy()
             valid[i:i + b] = ok.numpy()
             i += b
-            nb += 1
-            if nb % 8 == 0:  # bound dirty/resident page cache of the memmaps (cgroup memory pressure -> oomd)
-                for arr in (P, Cm):
-                    if arr is not None:
-                        _release(arr)
-        dt = time.time() - t0
+            if nb % 8 == 7:
+                _release(P)
+                _release(Cm)
         for arr, path in ((P, p_out), (Cm, c_out)):
-            if arr is not None:
-                arr.flush()
-                del arr
-                os.replace(path + ".tmp", path)
-        P = Cm = None
-        vpath = os.path.join(CACHE, "valid", f"{split}.npy")
-        os.makedirs(os.path.dirname(vpath), exist_ok=True)
-        if limit is None:
-            np.save(vpath, valid)
-        meta = dict(split=split, backbone=tag, n=n, n_valid=int(valid.sum()), seconds=dt, bs=bs, batch_fix=batch_fix)
-        print(json.dumps(meta))
-        if p_out:
-            with open(p_out.replace(".npy", ".json"), "w") as f:
-                json.dump(meta, f)
+            arr.flush()
+            del arr
+            os.replace(path + ".tmp", path)
+        os.makedirs(os.path.join(CACHE, "valid"), exist_ok=True)
+        np.save(os.path.join(CACHE, "valid", f"{split}.npy"), valid)
+        print(json.dumps(dict(split=split, n=n, n_valid=int(valid.sum()), seconds=round(time.time() - t0))), flush=True)
 
 
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--splits", nargs="+", required=True)
-    ap.add_argument("--backbone", default="scclip", choices=["scclip", "sclip", "itaclip", "proxy", "dino", "evab16", "eval14", "none"])
-    ap.add_argument("--bs", type=int, default=128)
-    ap.add_argument("--workers", type=int, default=12)
-    ap.add_argument("--no-batch-fix", action="store_true")
-    ap.add_argument("--no-cls", action="store_true")
-    ap.add_argument("--limit", type=int)
-    ap.add_argument("--out-tag")
-    a = ap.parse_args()
-    extract(a.splits, a.backbone, a.bs, a.workers, not a.no_batch_fix, a.limit, not a.no_cls, out_tag=a.out_tag)
+def _write_global(ds, tag, encode, pre, bs, workers):
+    for split in ("train", "test"):
+        out = os.path.join(CACHE, f"cls_{tag}", f"{ds}_{split}.npy")
+        if os.path.exists(out):
+            print("[skip]", out)
+            continue
+        dset = ImageList(f"{ds}_{split}", pre)
+        A, i, t0 = None, 0, time.time()
+        for x, _ in DataLoader(dset, batch_size=bs, shuffle=False, num_workers=workers, pin_memory=True):
+            e = encode(x).cpu().numpy()
+            if A is None:
+                A = _open(out, (len(dset),) + e.shape[1:])
+            A[i:i + len(e)] = e
+            i += len(e)
+        A.flush()
+        del A
+        os.replace(out + ".tmp", out)
+        print(json.dumps(dict(split=f"{ds}_{split}", tag=tag, n=len(dset), seconds=round(time.time() - t0))), flush=True)
+
+
+@torch.no_grad()
+def global_embeddings(ds, bs=128, workers=6, device="cuda"):
+    """Global image embeddings + text embeddings of CLIP-L/14, EVA02-L/14 and SigLIP2-SO400M."""
+    import open_clip
+    names = classes_of(ds)
+    os.makedirs(os.path.join(CACHE, "text"), exist_ok=True)
+    # CLIP ViT-L/14 (OpenAI weights, the same 224 px view)
+    vm = load_clip("ViT-L/14", device)
+    tp = os.path.join(CACHE, "text", f"{ds}_L14.pt")
+    if not os.path.exists(tp):
+        torch.save(text_features(vm, names, SINGLE, device).cpu(), tp)
+    _write_global(ds, "L14", lambda x, m=vm: F.normalize(m.encode_image(x.to(device)).float(), dim=-1), PREPROCESS, bs, workers)
+    del vm
+    # open_clip models; EVA02 with the CLIP preprocessing, SigLIP2 with its own (mean / std 0.5)
+    for name, tag in (("EVA02-L-14", "EVAL14"), ("ViT-SO400M-14-SigLIP2", "SIGLIP2")):
+        model, _, pre_val = open_clip.create_model_and_transforms(name, pretrained=PRETRAINED[name], device=device)
+        model = model.eval().half()
+        tok = open_clip.get_tokenizer(name)
+        tp = os.path.join(CACHE, "text", f"{ds}_{tag}.pt")
+        if not os.path.exists(tp):
+            t = F.normalize(model.encode_text(tok([f"a photo of a {c}" for c in names]).to(device)).float(), dim=-1)
+            torch.save(t.cpu(), tp)
+        pre = pre_val if tag == "SIGLIP2" else PREPROCESS
+        _write_global(ds, tag, lambda x, m=model: F.normalize(m.encode_image(x.to(device).half()).float(), dim=-1), pre, bs, workers)
+        if tag == "SIGLIP2":
+            siglip_local(ds, model, pre_val, device=device)
+        del model
+
+
+@torch.no_grad()
+def siglip_local(ds, model, pre_val, bs=32, workers=4, device="cuda"):
+    """SigLIP2 on a 2R centre crop: the crop resized to R (view 0) and its 2x2 grid (views 1-4)."""
+    R = model.visual.image_size if isinstance(model.visual.image_size, int) else model.visual.image_size[0]
+    norm = [t for t in pre_val.transforms if isinstance(t, transforms.Normalize)][0]
+    pre = transforms.Compose([transforms.Resize(2 * R, interpolation=transforms.InterpolationMode.BICUBIC),
+                              transforms.CenterCrop(2 * R), transforms.ToTensor(), norm])
+
+    def encode(x):
+        x = x.to(device).half()
+        views = [F.interpolate(x, size=(R, R), mode="bicubic", align_corners=False, antialias=True)]
+        views += [x[:, :, a * R:(a + 1) * R, b * R:(b + 1) * R] for a in range(2) for b in range(2)]
+        return F.normalize(model.encode_image(torch.stack(views, 1).flatten(0, 1)).float(), dim=-1).view(x.shape[0], 5, -1)
+    _write_global(ds, "SIGLIP2loc", encode, pre, bs, workers)

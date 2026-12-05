@@ -1,0 +1,6 @@
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.84\textwidth]{figs/piaa_overview.png}
+\caption{Overview of PIAA, reproduced from the original paper~\cite{piaa} (its Fig.~3). Patch embeddings from a segmentation-style CLIP encoder are classified by a \textbf{patch-based visual classifier} (PVCL, bottom), a Gaussian classifier fitted on banks of confident patches collected from \emph{unlabeled} images. \textbf{Prediction adaptive aggregation} (PAA, top) max-pools the patch logits per class, applies a softmax, and fuses the result with the [CLS] scores, $S_f=\alpha S_p+(1-\alpha)S_c$ with $\alpha=0.9$.}
+\label{fig:piaa}
+\end{figure*}

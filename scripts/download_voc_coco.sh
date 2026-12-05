@@ -3,7 +3,7 @@
 # Usage: bash scripts/download_voc_coco.sh voc|coco
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DL="$ROOT/downloads"; DATA="$ROOT/data"
+DL="${PIAA_DOWNLOADS:-$ROOT/downloads}"; DATA="${PIAA_DATA:-$ROOT/data}"
 mkdir -p "$DL" "$DATA/pascal" "$DATA/coco"
 
 fetch() {  # resumable download
@@ -14,7 +14,7 @@ fetch() {  # resumable download
 
 case "${1:-}" in
   voc)
-    # Official Oxford host (thor.robots.ox.ac.uk) runs at ~60 KB/s from here; pjreddie mirror is fast.
+    # mirror of the official VOC tars (the Oxford host can be slow)
     VOC=http://pjreddie.com/media/files
     fetch $VOC/VOCtrainval_06-Nov-2007.tar
     fetch $VOC/VOCtest_06-Nov-2007.tar
@@ -23,8 +23,7 @@ case "${1:-}" in
       echo "[$(date +%T)] extracting $f"; tar -xf "$DL/$f" -C "$DATA/pascal"
     done ;;
   coco)
-    # images.cocodataset.org runs at ~60 KB/s from here; this HF mirror hosts the
-    # official zips (byte-identical sizes: 252872794 / 6645013297 / 13510573713).
+    # Hugging Face mirror of the official COCO 2014 zips (byte-identical sizes: 252872794 / 6645013297 / 13510573713)
     COCO=https://huggingface.co/datasets/GAIA-URJC/COCO_2014/resolve/main
     fetch $COCO/annotations_trainval2014.zip
     fetch $COCO/val2014.zip

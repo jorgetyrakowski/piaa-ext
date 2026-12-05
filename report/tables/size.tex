@@ -1,0 +1,15 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{COCO test AP by object size (largest instance of the class) and on the 9.3\% of positives for which every instance has its box centre outside the centre square that centre crops are cut from. Rows follow the ladder of Tab.~\ref{tab:ladder}.}
+\label{tab:size}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccc}
+\toprule
+ & mAP & small & medium & large & outside centre \\
+\midrule
+B0 & 73.5 & 21.3 & 55.8 & 81.8 & 14.8 \\
++ multi-scale crops & 78.9 & 28.4 & 64.9 & 82.4 & 16.2 \\
++ full-frame crops & 80.6 & 29.5 & 67.7 & 83.3 & 28.3 \\
+\textbf{Ours} & 85.7 & 36.3 & 75.8 & 89.6 & 34.7 \\
+Ours w/o full-frame crops & 84.0 & 33.0 & 72.3 & 90.1 & 24.4 \\
+\bottomrule
+\end{tabular}}
+\end{table}

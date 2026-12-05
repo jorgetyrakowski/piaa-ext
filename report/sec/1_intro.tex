@@ -1,0 +1,25 @@
+\section{Introduction}
+\label{sec:intro}
+\input{figs/paper_fig1}
+\input{figs/piaa_fig}
+\input{figs/pipeline}
+\input{figs/gallery_fig}
+A photo of a living room may contain a sofa, a television, a cup, a remote control and a book. \emph{Multi-label recognition} asks a model to name all of them. Supervised multi-label classifiers need many labelled images, and only cover the classes they were trained on.
+
+\textbf{Vision--language models} such as CLIP~\cite{clip} offer an alternative. CLIP embeds images and sentences in a shared space. An image can therefore be classified into \emph{any} set of classes by comparing its embedding with the embeddings of prompts such as ``a photo of a cup'', without training. This works well when an image shows one object. However, CLIP was trained to match each image with \emph{one} caption, so its global image embedding (the [CLS] token) is dominated by the most salient object. A cup on the table or a remote on the sofa is easily missed (Fig.~\ref{fig:cls}, left).
+
+\textbf{PIAA}~\cite{piaa}, published at ICML 2026, looks at the image in pieces. A segmentation-oriented variant of CLIP, SC-CLIP~\cite{scclip}, gives a feature for each of the $14{\times}14$ patches of the image. PIAA classifies each patch, keeps for each class the strongest patch response, and combines this with CLIP's global score. Its key idea is the patch classifier itself. Instead of comparing patches directly with text, PIAA learns a small Gaussian classifier per class from confident patches of \emph{unlabeled} training images. No labels and no gradient training are involved.
+
+PIAA is a strong starting point, but its design leaves three questions open. We study each of them and answer it with training-free components (Fig.~\ref{fig:pipeline}).
+\begin{itemize}
+\item \textbf{Where should the model look?} PIAA sees one $224$\,px view of the centre square of the image. A small object then covers only one or two patches, and anything outside the centre square is never seen at all (Fig.~\ref{fig:gallery}b,c).
+\item \textbf{Which patches should the classifier learn from?} PIAA's bank of training patches is filled by a few very typical images. We draw it from many more images and remove the context they share.
+\item \textbf{How should the whole image be scored?} We strengthen the global branch with crop-level and multi-encoder scores, reuse the unlabeled images at test time, and scale scores by the total patch evidence.
+\end{itemize}
+
+\textbf{Contributions.}
+\begin{itemize}
+\item A reproducibility study of PIAA (Sec.~\ref{sec:repro}). We find that its numbers depend on four per-dataset temperatures that are set in the code but not reported, and that its dense encoder mixes information across the images of a batch. We fix both.
+\item A training-free pipeline that improves the corrected baseline by +3.59, +3.96, +12.14 and +6.43 mAP on VOC2007, VOC2012, COCO and NUS-WIDE. Every choice is selected on training labels only.
+\item A component analysis on one shared feature cache: a step-by-step ladder, each component alone, and leave-one-out. It is complemented by qualitative examples of where the baseline fails and why our pipeline succeeds.
+\end{itemize}
