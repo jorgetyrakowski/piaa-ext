@@ -1,0 +1,44 @@
+\definecolor{piaaF}{HTML}{E4ECF7}\definecolor{piaaD}{HTML}{4F74AD}
+\definecolor{pAF}{HTML}{FDEBD8}\definecolor{pAD}{HTML}{D97B29}\definecolor{pAT}{HTML}{A65A17}
+\definecolor{pBF}{HTML}{DFF2E6}\definecolor{pBD}{HTML}{2E8B57}\definecolor{pBT}{HTML}{1F6B41}
+\definecolor{pCF}{HTML}{EDE4F7}\definecolor{pCD}{HTML}{7A52B3}\definecolor{pCT}{HTML}{5B3A8C}
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=2.4mm]},
+  box/.style={rounded corners=3pt, align=center, text width=30mm, minimum height=14mm, inner sep=3pt, line width=0.9pt},
+  piaa/.style={box, fill=piaaF, draw=piaaD},
+  pa/.style={box, fill=pAF, draw=pAD}, pb/.style={box, fill=pBF, draw=pBD}, pc/.style={box, fill=pCF, draw=pCD},
+  arr/.style={->, line width=0.9pt, black!70},
+  sig/.style={font=\normalsize, fill=white, inner sep=1.5pt}]
+  \node[piaa, text width=19mm] (img) at (0,0) {\textbf{Input image}\\ one $224$\,px view};
+  % patch branch
+  \node[piaa] (sc) at (3.4, 1.8) {\textbf{SC-CLIP B/16}\\ 196 patch features\\ (batch bug fixed)};
+  \node[pb] (cs) at (7.0, 1.8) {{\color{pBT}\textbf{B\;\; Context subtraction}}\\ $\mathrm{norm}(x_i-\beta\,\bar x)$};
+  \node[pa] (bank) at (10.6, 1.8) {{\color{pAT}\textbf{A\;\; Patch classifier}}\\ GDA from our bank:\\ $K_c$ patches, sized by $n_c$,\\ one per image};
+  \node[piaa] (agg) at (14.2, 1.8) {\textbf{Max over patches}\\ best patch per class};
+  % cls branch
+  \node[piaa] (clsin) at (3.4,-1.8) {\textbf{CLIP B/16}\\ {[CLS]} feature $z$};
+  \node[pc] (txt) at (7.0,-1.8) {{\color{pCT}\textbf{C\;\; Text}}\\ prompt templates,\\ LLM class descriptions};
+  \node[pa] (head) at (10.6,-1.8) {{\color{pAT}\textbf{A\;\; [CLS] head}}\\ GDA on $[z;\bar x]$ from\\ the top $n_c/2$ images};
+  % fusion and after
+  \node[piaa, minimum height=17mm] (fuse) at (18.1,0) {\textbf{PAA fusion}\\ $0.9\,\mathrm{sm}(T_p\,p)+0.1\,\mathrm{sm}(T_c\,q)$};
+  \node[pb] (es) at (18.1,2.7) {{\color{pBT}\textbf{B\;\; Evidence scaling}}\\[1pt] $S\cdot\big(\sum_c p_c\big)^{\gamma}$};
+  \draw[arr] (img.east) -- (1.4,0) |- (sc.west);
+  \draw[arr] (img.east) -- (1.4,0) |- (clsin.west);
+  \draw[arr] (sc) -- (cs); \draw[arr] (cs) -- (bank); \draw[arr] (bank) -- (agg);
+  \draw[arr] (clsin) -- (txt); \draw[arr] (txt) -- (head);
+  \draw[arr, dashed, pCD] (txt.north) -- (7.0,0.15) -| node[sig, pos=0.25, font=\scriptsize] {text picks the patches} (bank.south);
+  \draw[arr] (agg.east) -- (16.1,1.8) -- node[sig, pos=0.45, right=2pt] {$p$} (16.1,0.4) -- ([yshift=4mm]fuse.west);
+  \draw[arr] (head.east) -- (16.1,-1.8) -- node[sig, pos=0.55, right=2pt] {$q$} (16.1,-0.4) -- ([yshift=-4mm]fuse.west);
+  \draw[arr] (fuse.north) -- (es.south);
+  \draw[arr, dashed, pBD] (agg.north) |- node[sig, pos=0.75, above=1pt] {$\sum_c p_c$} (es.west);
+  \node[piaa, text width=10mm, minimum height=5mm] (lg1) at (0.1,3.1) {PIAA};
+  \node[pa, text width=30mm, minimum height=5mm, right=2mm of lg1] (lg2) {{\color{pAT}\textbf{A}} Count before collecting};
+  \node[pb, text width=30mm, minimum height=5mm, right=2mm of lg2] (lg3) {{\color{pBT}\textbf{B}} Clean and weigh};
+  \node[pc, text width=30mm, minimum height=5mm, right=2mm of lg3] (lg4) {{\color{pCT}\textbf{C}} Borrow extra context};
+\end{tikzpicture}}
+\caption{Our method. Blue: PIAA~\cite{piaa} (Fig.~\ref{fig:piaa}). Orange, green, purple: our parts A, B and C. The patch branch (top) gives the patch score $p$, and the [CLS] branch (bottom) the whole-image score $q$. The counts $n_c$ come from running the baseline once on the unlabeled training images. Their labels are only used to choose settings.}
+\label{fig:pipeline}
+\end{figure*}

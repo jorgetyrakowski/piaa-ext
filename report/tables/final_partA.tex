@@ -1,0 +1,17 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Part A in its own protocol: PIAA's released encoder and temperatures, not comparable with B0 (a separate run, so NUS differs by 0.01 from Sec.~\ref{sec:repro}). Top: test mAP. Bottom: gain of bank + head on held-out \emph{training} images, with 95\% CIs.}
+\label{tab:partA}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\toprule
+ & VOC07 & VOC12 & COCO & NUS \\
+\midrule
+PIAA, official code & 92.49 & 92.16 & 73.16 & 50.61 \\
++ our patch bank & 92.99 & 92.48 & 74.65 & 51.29 \\
++ our [CLS] head & 93.07 & 92.56 & 74.83 & 52.12 \\
+\quad gain over PIAA & +0.58 & +0.40 & +1.67 & +1.51 \\
+\midrule
+Held-out gain & +0.50 & +0.53 & +2.08 & +1.66 \\
+\quad 95\% CI & {\scriptsize[+0.33, +0.69]} & {\scriptsize[+0.36, +0.67]} & {\scriptsize[+1.92, +2.24]} & {\scriptsize[+1.27, +2.11]} \\
+\bottomrule
+\end{tabular}}
+\end{table}

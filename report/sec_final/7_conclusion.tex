@@ -1,0 +1,12 @@
+\section{Limitations and conclusion}
+\label{sec:conclusion}
+\textbf{Limitations.}
+\begin{itemize}
+\item \emph{Labels choose the settings.} No label trains any classifier, but the training labels select the components and temperatures. PIAA's fixed temperatures are also tuned per dataset. Without any labels, the settings would have to be fixed in advance.
+\item \emph{The search is greedy.} When two settings are almost tied on train, a small numerical difference can decide between them. This moved the COCO result of one experiment by 0.4 mAP (Sec.~\ref{sec:other}), which our bootstrap intervals do not cover.
+\item \emph{A pool of unlabeled images} from the same domain is needed, as in PIAA.
+\item \emph{One view.} Like PIAA, the method sees only the centre square at $224$\,px. Small objects and objects at the border remain its weakest cases.
+\item \emph{Small gains on VOC.} The baseline is already above 92 mAP there, and our method adds about 1 point.
+\end{itemize}
+
+\textbf{Conclusion.} PIAA learns its patch classifier from a bank of unlabeled patches, so the quality of that bank matters. We showed that the bank is narrow, that every class gets the same size, and that the size changes the score scale. Counting PIAA's own guesses before collecting the patches fixes all three without labels. Cleaning the patches, weighing the evidence, and giving CLIP better text add to this. Together, the three parts improve a corrected PIAA by \N{d-m-voc07} / \N{d-m-voc12} / \N{d-m-coco} / \N{d-m-nus} mAP on VOC07 / VOC12 / COCO / NUS-WIDE, without gradient training and at about the same test cost. Similar images, a stronger encoder and test-time crops go further, but at the price of a larger model or about 30 times the compute.

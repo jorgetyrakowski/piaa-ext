@@ -1,0 +1,18 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Comparison with training-free methods (test mAP, \%). $\Delta$: gain over B0, our batch-fixed PIAA, with a 95\% paired-bootstrap CI. PIAA with a larger backbone is in Tab.~\ref{tab:other}.}
+\label{tab:main}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\toprule
+Method & VOC07 & VOC12 & COCO & NUS \\
+\midrule
+TagCLIP~\cite{lin2024tagclip} (448\,px, from~\cite{loco}) & 92.5 & -- & 72.3 & 41.7 \\
+LoCo~\cite{loco} & 93.0 & -- & 76.6 & 45.3 \\
+PIAA~\cite{piaa} & 92.5 & 92.2 & 73.2 & 50.6 \\
+\midrule
+PIAA, batch-fixed (B0) & 92.73 & 92.35 & 73.54 & 50.65 \\
+\textbf{Ours: A + B + C} & \textbf{93.68} & \textbf{93.32} & \textbf{76.47} & \textbf{53.57} \\
+\quad $\Delta$ vs.\ B0 & +0.94 & +0.97 & +2.93 & +2.94 \\
+\quad 95\% CI & {\scriptsize[+0.76, +1.13]} & {\scriptsize[+0.82, +1.12]} & {\scriptsize[+2.83, +3.03]} & {\scriptsize[+2.52, +3.25]} \\
+\bottomrule
+\end{tabular}}
+\end{table}

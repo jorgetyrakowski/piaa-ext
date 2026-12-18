@@ -1,0 +1,44 @@
+% Final version: the main method is A + B + C. Similar images, SigLIP2 scoring and test-time crops are only in "Other experiments".
+% Tables and numbers: python tools/report_final_tables.py. The earlier version (crops as the main method) is main.tex.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs,multirow}
+\usepackage{CJKutf8}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\dbltopfraction}{0.9}\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.07}
+\input{tables/final_numbers}
+
+\newcommand{\zh}[1]{\begin{CJK*}{UTF8}{bsmi}#1\end{CJK*}}
+\newcommand{\names}{\zh{林倩如} (b13901009), \zh{狄豪飛} (R15922185), \zh{洪理川} (R15944058), \zh{廖榮健} (R15922184), \zh{黃家福} (ntnu41347051S)}
+
+\begin{document}
+
+\title{Count Before You Collect: Better Patch Banks for\\Training-Free Multi-Label Recognition}
+
+\author{\IEEEauthorblockN{\names}
+\IEEEauthorblockA{CVPDL 2026 Final Project, Group 15\\ \textit{National Taiwan University}}}
+
+\maketitle
+
+\input{sec_final/0_abstract}
+\input{sec_final/1_intro}
+\input{sec_final/2_background}
+\input{sec/3_reproduction}
+\input{sec_final/4_method}
+\input{sec_final/5_experiments}
+\input{sec_final/6_other}
+\input{sec_final/7_conclusion}
+
+\input{sec_final/8_contribution}
+
+\bibliographystyle{IEEEtran}
+\bibliography{main}
+
+\end{document}

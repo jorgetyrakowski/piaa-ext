@@ -1,0 +1,19 @@
+\section*{Contribution}
+\textbf{Code and models we reused.}
+\begin{itemize}
+\item \textbf{PIAA official code} (\url{https://github.com/akang-wang/PIAA}). We ran it unmodified, except for data paths and device settings, to reproduce the paper (Sec.~\ref{sec:repro}). It is not part of our pipeline.
+\item \textbf{SC-CLIP}~\cite{scclip} (\url{https://github.com/SuleBai/SC-CLIP}), as distributed with PIAA's code. It is the patch encoder in all our experiments. We patched its anomaly repair so that each image is processed independently (Sec.~\ref{sec:repro}).
+\item \textbf{Pretrained models}, all used frozen: OpenAI CLIP ViT-B/16~\cite{clip} (\url{https://github.com/openai/CLIP}) for our method, and SigLIP2-SO400M/14~\cite{siglip2} through \texttt{open\_clip} (\url{https://github.com/mlfoundations/open_clip}). SigLIP2, CLIP ViT-L/14 and EVA02-CLIP-L/14~\cite{evaclip} are only used in Sec.~\ref{sec:other}.
+\item \textbf{Libraries:} PyTorch, torchvision, and \texttt{torchmetrics} for average precision.
+\item \textbf{Datasets:} PASCAL VOC 2007/2012, MS-COCO 2014 and NUS-WIDE, with the image lists and class names of PIAA's code.
+\end{itemize}
+
+\textbf{Our own implementation.}
+\begin{itemize}
+\item A re-implementation of PIAA (patch bank, Stage II, GDA, fusion) with cached features and the batch fix. It reproduces the official numbers.
+\item \textbf{Part A:} the frequency-matched patch bank, the scale rule and the self-trained [CLS] head, with the diagnosis of PIAA's bank and the held-out confirmation.
+\item \textbf{Part B:} context subtraction and evidence scaling.
+\item \textbf{Part C:} the class descriptions and prompt templates.
+\item \textbf{Other experiments:} neighbour propagation and class prototypes from similar images, SigLIP2 scoring, and the multi-scale and full-frame crops with their [CLS] scores.
+\item \textbf{Evaluation:} selection on training labels by coordinate ascent, paired bootstrap intervals, the step-by-step, single-component and leave-one-out analyses, and the figures of this report, except Figs.~\ref{fig:cls} and~\ref{fig:piaa}, which are from the PIAA paper.
+\end{itemize}

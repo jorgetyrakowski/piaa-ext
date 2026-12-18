@@ -1,0 +1,50 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Setup and protocol}
+\label{sec:protocol}
+\textbf{Datasets and metric.} We evaluate on the four benchmarks of PIAA~\cite{piaa}: PASCAL VOC 2007 and 2012, MS-COCO and NUS-WIDE. The labels of NUS-WIDE include many scenes such as \emph{sky} or \emph{sunset}. We report the mean average precision (mAP) over classes on the test split of each.
+
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+Dataset & Classes & Train (unlabeled pool) & Test \\
+\midrule
+VOC07 & 20 & 5{,}011 trainval & 4{,}952 test \\
+VOC12 & 20 & 5{,}717 train & 5{,}823 val \\
+COCO & 80 & 82{,}081 train2014 & 40{,}137 val2014 \\
+NUS-WIDE & 81 & 150{,}000 & 60{,}260 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Protocol.} Like PIAA, every method reads the training images without labels: for the patch bank and the [CLS] head. PIAA's code fixes its temperatures per dataset with no validation split. We instead select \emph{every} choice on \emph{training} labels, and the test split is evaluated once. The choices are found by coordinate ascent over the components in use (two sweeps), re-selecting the fusion temperatures at every move. Evidence scaling is then chosen on top. Differences come with 95\% confidence intervals from a paired bootstrap over test images (1000 resamples for VOC, 200 for COCO and NUS-WIDE).
+
+\textbf{Implementation.} All scores in our method come from ViT-B/16: SC-CLIP with our batch fix for the patches, and CLIP for the [CLS] token. The image is one $224$\,px centre view. As in PIAA's code, patch probabilities are the softmax of the GDA logits divided by 500.
+
+\input{tables/final_main}
+\input{tables/final_steps}
+\input{tables/final_parts}
+\input{tables/final_partA}
+
+\subsection{Main results}
+Tab.~\ref{tab:main} compares our method with published training-free methods. Parts A, B and C together reach \N{m-voc07} / \N{m-voc12} / \N{m-coco} / \N{m-nus} mAP on VOC07 / VOC12 / COCO / NUS-WIDE, a gain of \N{d-m-voc07} / \N{d-m-voc12} / \N{d-m-coco} / \N{d-m-nus} over the batch-fixed PIAA baseline. Every confidence interval is above zero. On VOC07 and NUS-WIDE this is above all the methods in the table. On COCO, LoCo is slightly higher (76.6).
+
+\subsection{What each part adds}
+\textbf{Step by step.} Tab.~\ref{tab:steps} adds the parts one at a time. Part A alone gains \N{d-a-voc07} / \N{d-a-voc12} / \N{d-a-coco} / \N{d-a-nus} mAP, part B raises this to \N{d-ab-voc07} / \N{d-ab-voc12} / \N{d-ab-coco} / \N{d-ab-nus}, and part C to the full gain.
+
+\textbf{Leaving one out.} Tab.~\ref{tab:parts} (right) removes one part or component and selects everything else again. Every part is needed on every dataset, and all these intervals exclude zero. Removing part A changes mAP by \N{x-noA-voc07} / \N{x-noA-voc12} / \N{x-noA-coco} / \N{x-noA-nus}, part B by \N{x-noB-voc07} / \N{x-noB-voc12} / \N{x-noB-coco} / \N{x-noB-nus}, and part C by \N{x-noC-voc07} / \N{x-noC-voc12} / \N{x-noC-coco} / \N{x-noC-nus}. Part A matters most on COCO and NUS-WIDE. Its numbers include context subtraction, which only exists on our bank.
+
+\textbf{Inside part A,} the patch bank carries most of the gain on VOC and COCO. The [CLS] head adds only 0.10 to 0.16 there, but 0.78 on NUS-WIDE. A likely reason is that many classes there are scenes, where a score for the whole image is more useful. On NUS-WIDE, the selection on train sets $\beta=0$, so context subtraction is off and removing it changes nothing.
+
+\subsection{Part A on its own}
+Part A was first developed separately, with PIAA's released encoder and temperatures, so its numbers in Tab.~\ref{tab:partA} cannot be compared with B0. With the same encoder and test cost as PIAA, the bank and the head gain +0.58 / +0.40 / +1.67 / +1.51 mAP.
+
+The idea of sizing the bank by frequency came from an experiment that had been evaluated on the test sets. We therefore confirmed it on held-out \emph{training} images, with the recipe frozen and the rules written down before the run: 10{,}000 images of COCO, 30{,}000 of NUS-WIDE, and two-fold cross-fitting on VOC. PIAA was relearned without these images. The gains hold on all four datasets, and every interval is above zero.
+
+\subsection{Analysis}
+\textbf{Small objects and the centre-crop blind spot.} PIAA is weakest on small objects and on objects outside its centre square (Tab.~\ref{tab:size}). Our method still looks at the same single $224$\,px view, so it cannot fix this. It helps most on medium objects, where AP rises from 55.8 to \N{size-medium}. Small objects gain less, from 21.3 to \N{size-small}, and objects outside the centre almost nothing, from 14.8 to \N{size-outside}. Sec.~\ref{sec:other} measures what a wider and closer view would add.
+
+\textbf{Which classes gain.} AP rises for \N{nimp-voc07} of 20 classes on VOC07, \N{nimp-voc12} of 20 on VOC12, \N{nimp-coco} of 80 on COCO and \N{nimp-nus} of 81 on NUS-WIDE. On COCO the largest gains are for \emph{mouse} (41.3 to 65.1), \emph{remote} (44.6 to 57.7) and \emph{bowl} (43.4 to 54.5). On NUS-WIDE they are \emph{water} (43.5 to 61.4) and \emph{airport} (22.1 to 38.8). Some classes lose: \emph{sports ball} (70.8 to 62.4) on COCO, \emph{surf} (78.3 to 69.5) on NUS-WIDE.
+
+\textbf{Cost.} Our method adds one matrix product for the [CLS] head, one subtraction and one multiplication at test time. The class descriptions are embedded once. On 2000 COCO images, from JPEG to scores on one RTX 3090, PIAA runs at 621 images/s and our method at 617, which is $1.01\times$ the time.

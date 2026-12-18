@@ -1,0 +1,15 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{COCO test AP by object size (largest instance of the class), and on the 9.3\% of positives whose instances all have their box centre outside the centre square that PIAA sees.}
+\label{tab:size}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccc}
+\toprule
+ & mAP & small & medium & large & outside centre \\
+\midrule
+B0 & 73.5 & 21.3 & 55.8 & 81.8 & 14.8 \\
+\textbf{A + B + C (ours)} & 76.5 & 23.2 & 60.3 & 83.2 & 15.7 \\
++ similar images & 77.8 & 24.8 & 62.5 & 84.2 & 20.3 \\
+\quad + SigLIP2 scoring & 80.2 & 27.6 & 67.0 & 89.0 & 26.6 \\
+\qquad + 60 test-time crops & 85.7 & 36.3 & 75.8 & 89.6 & 34.7 \\
+\bottomrule
+\end{tabular}}
+\end{table}

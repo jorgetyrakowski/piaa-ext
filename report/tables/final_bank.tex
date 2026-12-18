@@ -1,0 +1,15 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Test mAP when PIAA's bank size $K$ changes ($K{=}512$ is PIAA's setting). \emph{Rescaled}: logits matched to the spread at $K{=}512$, without labels. Released encoder and temperatures.}
+\label{tab:bank}
+\begin{tabular}{llccccc}
+\toprule
+ & $K$ & 128 & 256 & 512 & 1024 & 2048 \\
+\midrule
+VOC07 & as released & 90.17 & 91.37 & 92.49 & 91.79 & 90.17 \\
+ & rescaled & 92.29 & 92.28 & 92.49 & 92.58 & 92.62 \\
+\midrule
+COCO & as released & 66.83 & 67.25 & 73.15 & 72.03 & 69.66 \\
+ & rescaled & 71.42 & 73.20 & 73.15 & 73.00 & 73.15 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,18 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Other experiments (test mAP, \%), not part of our method. Cost: time per image relative to PIAA, from JPEG to scores on one RTX 4090. Each row adds to the one above. A + B + C was timed on an RTX 3090 (1.01$\times$). The $1.4\times$ was timed with SigLIP2 scoring; similar images need the same encoders.}
+\label{tab:other}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccc}
+\toprule
+Method & VOC07 & VOC12 & COCO & NUS & Cost \\
+\midrule
+B0 & 92.73 & 92.35 & 73.54 & 50.65 & $1\times$ \\
+\textbf{A + B + C (ours)} & \textbf{93.68} & \textbf{93.32} & \textbf{76.47} & \textbf{53.57} & $\approx1\times$ \\
+\midrule
++ similar images & 94.22 & 93.99 & 77.82 & 55.20 & $\approx1.4\times$ \\
+\quad + SigLIP2 scoring & 94.96 & 94.71 & 80.17 & 55.56 & $\approx1.4\times$ \\
+\qquad + 60 test-time crops & 96.32 & 96.31 & 85.68 & 57.08 & $\approx30\times$ \\
+\midrule
+PIAA + EVA02-L/14 (rebuttal) & 93.6 & 93.7 & 80.1 & 49.8 & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}

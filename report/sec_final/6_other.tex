@@ -1,0 +1,47 @@
+\section{Other experiments}
+\label{sec:other}
+We also tried three extensions, each on top of the one before. They are not part of our method, because they need a second, larger encoder or much more compute (Tab.~\ref{tab:other}).
+
+\input{tables/final_other}
+\input{tables/final_size}
+\input{figs/final_gallery}
+
+\subsection{Similar images}
+PIAA already reads the unlabeled training images to build its bank. Here we use them again after the fusion, as ZLaP~\cite{zlap} does with a graph. SigLIP2-SO400M~\cite{siglip2} image embeddings $e$ decide which images are similar; they are not compared with text.
+\begin{itemize}
+\item \emph{Neighbours:} $S'(x)=(1-a)S(x)+a\sum_{j}w_jS(x_j)$ over the $k$ most similar training images, with uniform or softmax-of-similarity weights $w$. On train, an image is never its own neighbour.
+\item \emph{Class prototypes:} $\mu_c$ is the mean embedding of the 256 training images that score highest for $c$, and $S''=(1-\lambda)S'+\lambda\,\mathrm{softmax}(T_v\cos(e,\mu_c))$.
+\end{itemize}
+Each of the two can be switched off, and evidence scaling may also be applied before them. No labels are involved, and a test image is never a neighbour of another test image.
+
+This adds \N{g-sim-voc07} / \N{g-sim-voc12} / \N{g-sim-coco} / \N{g-sim-nus} mAP to our method. On COCO, AP on objects outside the centre rises from \N{size-outside} to 20.3, because SigLIP2 sees the whole image and the context can suggest an object that is out of view. With similar images on, the [CLS] head no longer helps: removing it changes mAP by +0.01 to +0.07. The price is one SigLIP2 pass per test image. How much this costs depends on the machine. It is $1.4\times$ the time of PIAA on an RTX 4090, but $3.6\times$ on an RTX 3090, where loading the images takes a smaller share of the time.
+
+\subsection{SigLIP2 scoring}
+Here SigLIP2 also scores the images. The B/16 [CLS] score $q$ is replaced by the image--text cosine of SigLIP2-SO400M~\cite{siglip2}, a much larger encoder. Parts A, B, C and the similar images stay on and are re-selected. This reaches 94.96 / 94.71 / 80.17 / 55.56 mAP.
+
+We ran this version twice, on different machines. The results agree within 0.03 mAP on VOC and NUS-WIDE, but on COCO the second run gave 79.80. There, two temperature settings are almost tied on train before the last steps (78.92 and 78.91), and the second run selected the other one. With the temperatures of the first run it also gives 80.17.
+
+This number should be read with care. The PIAA authors report 80.1 on COCO for PIAA with EVA02-L/14, also a stronger encoder, so much of the gain may come from the encoder and not from our method. SigLIP2 also sees the whole image, squashed to a square, and not only the centre square. This explains part of the gain on objects outside the centre (Tab.~\ref{tab:size}).
+
+\subsection{Test-time crops}
+At $224$\,px, a small object covers one or two of the $14{\times}14$ patches, and objects outside the centre square are never seen. This second case affects 9.3\% of the positive labels on COCO.
+\begin{itemize}
+\item \textbf{Multi-scale crops.} We resize and centre-crop the image to $672$\,px and cut it into $1{\times}1$ to $4{\times}4$ grids, giving 30 crops of $224$\,px. Each crop is scored by the same patch classifier. The crops are combined by the maximum, or by the mean over scales of the per-scale maximum.
+\item \textbf{Full-frame crops.} We do the same on the \emph{whole} frame, resized to $672{\times}672$, which gives 30 more crops.
+\item \textbf{[CLS] scores.} The [CLS] cosines of the crops are added to the global score. In this version, the [CLS] ensemble can also use CLIP-L/14~\cite{clip} and EVA02-CLIP-L/14~\cite{evaclip}.
+\end{itemize}
+
+With the crops, the mAP reaches 96.32 / 96.31 / 85.68 / 57.08. AP on small COCO objects rises to 36.3, and AP on objects outside the centre to 34.7. The gain is not only a matter of more pixels: at equal compute, one pass at $672$\,px lowers PIAA to 91.51 on VOC07 and 71.12 on COCO, while 14 crops raise it to 94.21 and 76.92. The price is about 30 times the time of PIAA per image.
+
+Fig.~\ref{fig:gallery} shows what the crops change. They find secondary objects next to a dominant one (a), small objects (b), and objects at the border that PIAA never sees (c). The failure (f) shows the other side: more views also give more chances to pick up misleading evidence, here a frog-shaped umbrella that is taken for a \emph{bird}.
+
+\subsection{What did not help}
+These were measured on the single-view baseline and are not used:
+\begin{itemize}
+\item label-free alternatives to PAA's fusion (adaptive temperatures, per-class or per-image weights, soft pooling, GMM calibration). Even a \emph{supervised} per-class fusion trained on train labels gains only +0.5 to +1.4;
+\item co-occurrence re-scoring, and per-class prior correction;
+\item EM or self-training of PIAA's patch classifier;
+\item DINOv2 or ProxyCLIP features;
+\item a 16$\times$ larger unlabeled pool.
+\end{itemize}
+Contrastive Stage-I selection was mixed.

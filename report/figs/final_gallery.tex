@@ -1,0 +1,6 @@
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.93\textwidth]{figs/gallery.pdf}
+\caption{Other experiments: the version \emph{with SigLIP2 scoring and 60 test-time crops} (row and label ``Ours'') against PIAA, on test images of COCO (a--c, e, f) and NUS-WIDE (d). The examples come from the top candidates of a fixed rule (largest per-image recall gain in each category). Each method lists its $k$ highest-scoring classes for an image with $k$ true labels (green: correct, red: wrong). \emph{CLIP [CLS] attention}: last-layer attention of the [CLS] token. \emph{PIAA}: patch scores from one view of the centre square; hatched areas are never seen. \emph{Ours}: per location, the maximum over the crops that cover it. Each map is normalised to its own range; cyan boxes: ground truth.}
+\label{fig:gallery}
+\end{figure*}
