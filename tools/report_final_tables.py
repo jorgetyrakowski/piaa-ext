@@ -111,7 +111,7 @@ def other_table():
          "+ similar images & " + " & ".join(f(n(d, 'abc')) for d in DSS) + r" & $\approx1.4\times$ \\",
          r"\quad + SigLIP2 scoring & " + " & ".join(f(V[d]["light_sig"]["test"]) for d in DSS) + r" & $\approx1.4\times$ \\",
          r"\qquad + 60 test-time crops & " + " & ".join(f(R[d]["ladder"]["es"]["test"]) for d in DSS) + r" & $\approx30\times$ \\",
-         r"\midrule", r"PIAA + EVA02-L/14 (rebuttal) & " + " & ".join(f(eva[d], 1) for d in DSS) + r" & -- \\",
+         r"\midrule", r"PIAA + EVA02-L/14 (rebuttal~\cite{piaa_review}) & " + " & ".join(f(eva[d], 1) for d in DSS) + r" & -- \\",
          r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
     write("final_other.tex", L)
 

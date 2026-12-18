@@ -21,7 +21,7 @@ Here SigLIP2 also scores the images. The B/16 [CLS] score $q$ is replaced by the
 
 We ran this version twice, on different machines. The results agree within 0.03 mAP on VOC and NUS-WIDE, but on COCO the second run gave 79.80. There, two temperature settings are almost tied on train before the last steps (78.92 and 78.91), and the second run selected the other one. With the temperatures of the first run it also gives 80.17.
 
-This number should be read with care. The PIAA authors report 80.1 on COCO for PIAA with EVA02-L/14, also a stronger encoder, so much of the gain may come from the encoder and not from our method. SigLIP2 also sees the whole image, squashed to a square, and not only the centre square. This explains part of the gain on objects outside the centre (Tab.~\ref{tab:size}).
+This number should be read with care. The PIAA authors report 80.1 on COCO for PIAA with EVA02-L/14~\cite{piaa_review}, also a stronger encoder, so much of the gain may come from the encoder and not from our method. SigLIP2 also sees the whole image, squashed to a square, and not only the centre square. This explains part of the gain on objects outside the centre (Tab.~\ref{tab:size}).
 
 \subsection{Test-time crops}
 At $224$\,px, a small object covers one or two of the $14{\times}14$ patches, and objects outside the centre square are never seen. This second case affects 9.3\% of the positive labels on COCO.
@@ -41,7 +41,7 @@ These were measured on the single-view baseline and are not used:
 \item label-free alternatives to PAA's fusion (adaptive temperatures, per-class or per-image weights, soft pooling, GMM calibration). Even a \emph{supervised} per-class fusion trained on train labels gains only +0.5 to +1.4;
 \item co-occurrence re-scoring, and per-class prior correction;
 \item EM or self-training of PIAA's patch classifier;
-\item DINOv2 or ProxyCLIP features;
-\item a 16$\times$ larger unlabeled pool.
+\item DINOv2~\cite{dinov2} or ProxyCLIP~\cite{proxyclip} features;
+\item a 16$\times$ larger unlabeled pool;
+\item selecting Stage-I patches by a contrastive text margin instead of entropy, which was mixed: +0.1 to +0.2 on COCO, but $-0.25$ on VOC07 and up to $-0.55$ on NUS-WIDE.
 \end{itemize}
-Contrastive Stage-I selection was mixed.

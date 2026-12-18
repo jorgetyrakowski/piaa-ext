@@ -13,7 +13,7 @@ We keep this design and improve it in three parts (Fig.~\ref{fig:pipeline}). All
 \begin{itemize}
 \item \textbf{Part A: Count before you collect.} PIAA's bank is narrow, and every class gets the same bank size. We first run PIAA once on the unlabeled images and count how often it guesses each class. The count sets the size of that class's bank, and each image gives at most one patch per class. The same guesses also train a second classifier on whole images, the [CLS] head.
 \item \textbf{Part B: Clean and weigh the evidence.} Every patch also carries the scene around it. We subtract what all patches of an image share. At the end, we scale the scores of an image by how much patch evidence it has in total.
-\item \textbf{Part C: Borrow extra context.} A class name alone says little. We give CLIP short class descriptions written by a language model, and more prompt templates.
+\item \textbf{Part C: Borrow extra context.} A class name alone says little. We give CLIP short class descriptions written by a language model (Claude~\cite{claude}), and more prompt templates.
 \end{itemize}
 
 \textbf{Contributions.}

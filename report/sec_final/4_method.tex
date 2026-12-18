@@ -47,7 +47,7 @@ The factor is constant within an image, so it leaves the ranking of classes insi
 \subsection{Part C: Borrow extra context}
 PIAA describes each class with one prompt, ``a photo of a \{\}''. We add two options.
 \begin{itemize}
-\item \emph{Class descriptions}, following CuPL~\cite{cupl}. These are three short visual descriptions per class, written once by a language model, for example ``a small kitchen appliance with slots for bread'' for \emph{toaster}. Their mean embedding is averaged with the prompt, or used alone in the [CLS] branch.
+\item \emph{Class descriptions}, following CuPL~\cite{cupl}. These are three short visual descriptions per class, written once by a language model (Claude~\cite{claude}), for example ``a small kitchen appliance with slots for bread'' for \emph{toaster}. Their mean embedding is averaged with the prompt, or used alone in the [CLS] branch.
 \item \emph{Prompt templates}: an average over six templates about scenes, such as ``a photo of a scene with \{\}''.
 \end{itemize}
 The text vectors pick the patches of the bank and give the global score $q$. Which text each branch uses is chosen on train. When PIAA's bank is kept, its Stage-II temperature is also re-selected here. The text is embedded once per class, so this part adds no test cost.
